@@ -3,40 +3,45 @@ import { requireAuth } from "../../../core/middlewares/auth.guard.js";
 import { resolveTenant } from "../../../core/middlewares/tenant.guard.js";
 import { requireCustomerAuth } from "../../../core/middlewares/customer.guard.js";
 import { rateLimiter } from "../../../core/middlewares/rateLimiter.js";
+
 import {
   adminRegister,
   adminLogin,
   selectConsoleStore,
   getAdminMe,
   adminLogout,
-} from "./auth.controller.js";
+} from "./console/auth.controller.js";
 import {
   refreshAdminSession,
   getActiveSessions,
   forceLogoutAllDevices,
-} from "./session.controller.js";
+} from "./console/session.controller.js";
 import {
   getEnabledAuthProviders,
   startOAuthFlow,
   handleOAuthCallback,
   exchangeOAuthCode,
-} from "./controllers/oauth.controller.js";
-import {
-  sendEmailOtp,
-  sendWhatsappOtp,
-  forgotPassword,
-  resetPassword,
-} from "./controllers/otpAndPassword.controller.js";
+} from "./omniauth/oauth.controller.js";
 import {
   customerOmniAuth,
   merchantOmniAuth,
-} from "./controllers/omniAuth.controller.js";
+} from "./omniauth/omniAuth.controller.js";
+import {
+  sendConsoleEmailOtp,
+  sendCustomerEmailOtp,
+  sendConsoleWhatsappOtp,
+  sendCustomerWhatsappOtp,
+  forgotConsolePassword,
+  forgotCustomerPassword,
+  resetConsolePassword,
+  resetCustomerPassword,
+} from "./shared/otpAndPassword.controller.js";
 import {
   registerCustomer,
   loginCustomer,
   getCustomerMe,
   logoutCustomer,
-} from "./controllers/customerAuth.controller.js";
+} from "./customer/customerAuth.controller.js";
 
 const router = Router();
 const formParser = express.urlencoded({ extended: false, limit: "10kb" });
@@ -69,39 +74,27 @@ router.post(
   exchangeOAuthCode,
 );
 
-// ✉️ 2. OTP Dispatch & One-Time Password Reset (Console & Customer)
-router.post("/email/send-otp", rateLimiter(5, 600, "email_otp"), sendEmailOtp);
+// 🏢 2. Admin Console Auth (Owner + SaaS Super Admin + Staff — Zero Domain Required)
 router.post(
-  "/customer/email/send-otp",
-  resolveTenant,
-  rateLimiter(5, 600, "cust_email_otp"),
-  sendEmailOtp,
+  "/email/send-otp",
+  rateLimiter(5, 600, "console_email_otp"),
+  sendConsoleEmailOtp,
 );
 router.post(
   "/whatsapp/send-otp",
-  rateLimiter(5, 600, "wa_otp"),
-  sendWhatsappOtp,
+  rateLimiter(5, 600, "console_wa_otp"),
+  sendConsoleWhatsappOtp,
 );
 router.post(
   "/password/forgot",
-  rateLimiter(5, 600, "pwd_forgot"),
-  forgotPassword,
-);
-router.post("/password/reset", rateLimiter(5, 600, "pwd_reset"), resetPassword);
-router.post(
-  "/customer/password/forgot",
-  resolveTenant,
-  rateLimiter(5, 600, "cust_pwd_forgot"),
-  forgotPassword,
+  rateLimiter(5, 600, "console_pwd_forgot"),
+  forgotConsolePassword,
 );
 router.post(
-  "/customer/password/reset",
-  resolveTenant,
-  rateLimiter(5, 600, "cust_pwd_reset"),
-  resetPassword,
+  "/password/reset",
+  rateLimiter(5, 600, "console_pwd_reset"),
+  resetConsolePassword,
 );
-
-// 🏢 3. Admin Console Auth (Owner + SaaS Super Admin + Staff — Zero Domain Needed)
 router.post("/admin/register", rateLimiter(5, 900, "admin_reg"), adminRegister);
 router.post("/admin/login", rateLimiter(10, 900, "admin_login"), adminLogin);
 router.post(
@@ -144,7 +137,31 @@ router.post(
   forceLogoutAllDevices,
 );
 
-// 🛍️ 4. Storefront Customer Auth (Strictly Tenant-Scoped by resolveTenant!)
+// 🛍️ 3. Storefront Customer Auth (Strictly Tenant-Scoped by resolveTenant!)
+router.post(
+  "/customer/email/send-otp",
+  resolveTenant,
+  rateLimiter(5, 600, "cust_email_otp"),
+  sendCustomerEmailOtp,
+);
+router.post(
+  "/customer/whatsapp/send-otp",
+  resolveTenant,
+  rateLimiter(5, 600, "cust_wa_otp"),
+  sendCustomerWhatsappOtp,
+);
+router.post(
+  "/customer/password/forgot",
+  resolveTenant,
+  rateLimiter(5, 600, "cust_pwd_forgot"),
+  forgotCustomerPassword,
+);
+router.post(
+  "/customer/password/reset",
+  resolveTenant,
+  rateLimiter(5, 600, "cust_pwd_reset"),
+  resetCustomerPassword,
+);
 router.post(
   "/customer/register",
   resolveTenant,

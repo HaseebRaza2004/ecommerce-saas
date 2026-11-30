@@ -16,8 +16,8 @@ import {
   getStaffListService,
   deleteStaffService,
 } from "./services/manageStaff.service.js";
-import { validateLoginInput } from "../auth/validators/login.validator.js";
-import { adminLoginService } from "../auth/services/loginAdmin.service.js";
+import { validateLoginInput } from "../auth/console/validators/login.validator.js";
+import { adminLoginService } from "../auth/console/services/loginAdmin.service.js";
 
 export const createStaff = async (req, res, next) => {
   try {
