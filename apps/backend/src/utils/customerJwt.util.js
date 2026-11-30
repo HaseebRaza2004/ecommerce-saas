@@ -7,7 +7,9 @@ export const sendCustomerTokenResponse = (
   statusCode,
   res,
   message,
+  custVer = customer?.ver || "0",
 ) => {
+  const isProd = process.env.NODE_ENV === "production";
   const token = jwt.sign(
     {
       id: customer.id,
@@ -15,6 +17,7 @@ export const sendCustomerTokenResponse = (
       role: "customer",
       tokenType: "customer",
       jti: crypto.randomUUID(),
+      ver: String(custVer),
     },
     process.env.JWT_SECRET || "super_secret_fallback_key_2026",
     { expiresIn: "7d" },
@@ -51,7 +54,7 @@ export const clearCustomerTokenCookie = (res) => {
     expires: new Date(Date.now() + 1000),
     httpOnly: true,
     secure: process.env.NODE_ENV === "production",
-    sameSite: "lax",
+     sameSite: isProd ? "none" : "lax",
     path: "/",
   });
 };

@@ -4,6 +4,13 @@ const STATE_CHANGING_METHODS = new Set(["POST", "PUT", "PATCH", "DELETE"]);
 
 // Dynamic CORS & Anti-CSRF Shield (CORS Configuration & CSRF Protection)
 export const corsAndCsrfGuard = (req, res, next) => {
+  // Allow OAuth Callback POST from Apple (Form Post) to bypass CORS / CSRF checks
+  if (
+    req.method === "POST" &&
+    req.path === "/api/v1/auth/oauth/apple/callback"
+  ) {
+    return next();
+  }
   const origin = req.headers.origin;
   const allowedEnvOrigins = (
     process.env.ALLOWED_ORIGINS || "http://localhost:3000,http://localhost:3001"

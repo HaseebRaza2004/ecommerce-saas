@@ -3,6 +3,7 @@ import { eq, or } from "drizzle-orm";
 import { db, sql, schema } from "../../../../config/db.client.js";
 import { AppError } from "../../../../core/errors/AppError.js";
 import { syncDomainCache } from "../../../../core/redis/domainCache.service.js";
+import { verifyAndBurnOtpService } from "../../../../core/security/otpVault.service.js";
 
 const { merchants } = schema;
 
@@ -13,7 +14,12 @@ export const adminRegisterService = async ({
   email,
   password,
   phone,
+  emailOtp,
 }) => {
+  if (emailOtp) {
+    await verifyAndBurnOtpService(`email:signup_console:${email}`, emailOtp);
+  }
+
   const existing = await db
     .select({ id: merchants.id })
     .from(merchants)

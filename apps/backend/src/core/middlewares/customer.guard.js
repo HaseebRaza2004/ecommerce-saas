@@ -1,6 +1,7 @@
 import jwt from "jsonwebtoken";
 import { AppError } from "../errors/AppError.js";
 import { isTokenBlacklisted } from "../redis/tokenBlacklist.service.js";
+import { redisClient } from "../../config/redis.client.js";
 
 const extractCustomerToken = (req) => {
   if (req.cookies?.customer_jwt && req.cookies.customer_jwt !== "logged_out") {
@@ -37,6 +38,19 @@ export const requireCustomerAuth = async (req, res, next) => {
     ) {
       return next(
         new AppError("Unauthorized customer token for this store.", 403),
+      );
+    }
+
+    const currentVer =
+      (await redisClient.get(
+        `auth:ver:cust:${req.merchantId}:${decoded.id}`,
+      )) || "0";
+    if (String(decoded.ver ?? "0") !== String(currentVer)) {
+      return next(
+        new AppError(
+          "Session expired due to security update. Please log in again.",
+          401,
+        ),
       );
     }
 

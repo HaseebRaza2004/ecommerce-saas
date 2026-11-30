@@ -2,14 +2,19 @@ import bcrypt from "bcrypt";
 import { and, eq } from "drizzle-orm";
 import { db, schema } from "../../../../config/db.client.js";
 import { AppError } from "../../../../core/errors/AppError.js";
+import { verifyAndBurnOtpService } from "../../../../core/security/otpVault.service.js";
 
 const { customers } = schema;
 
 // Register Customer OR Upgrade Existing Guest Shadow Account Seamlessly
 export const registerCustomerService = async (
   merchantId,
-  { name, phone, email, password },
+  { name, phone, email, password, emailOtp },
 ) => {
+  if (emailOtp) {
+    await verifyAndBurnOtpService(`email:signup_console:${email}`, emailOtp);
+  }
+
   const existingRows = await db
     .select()
     .from(customers)
