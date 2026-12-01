@@ -1,9 +1,20 @@
 export const ROLE_LABELS = Object.freeze({
+  saas_super_admin: "SaaS Super Admin",
   super_merchant: "Store Owner",
   store_manager: "Store Manager",
   cashier: "Cashier",
   delivery_rider: "Delivery Rider",
 });
+
+const ALL_ROLES = [
+  "saas_super_admin",
+  "super_merchant",
+  "store_manager",
+  "cashier",
+  "delivery_rider",
+];
+const OWNER_ROLES = ["saas_super_admin", "super_merchant"];
+const MANAGER_ROLES = ["saas_super_admin", "super_merchant", "store_manager"];
 
 export const NAV_GROUPS = Object.freeze([
   {
@@ -15,7 +26,7 @@ export const NAV_GROUPS = Object.freeze([
         label: "Dashboard",
         href: "/dashboard",
         icon: "LayoutDashboard",
-        roles: ["super_merchant", "store_manager", "cashier", "delivery_rider"],
+        roles: ALL_ROLES,
         ready: true,
       },
       {
@@ -23,7 +34,7 @@ export const NAV_GROUPS = Object.freeze([
         label: "Biometric KYC",
         href: "/kyc",
         icon: "ScanFace",
-        roles: ["super_merchant"],
+        roles: OWNER_ROLES,
         ready: false,
         stepTag: "Step 2",
       },
@@ -38,7 +49,7 @@ export const NAV_GROUPS = Object.freeze([
         label: "Categories & Products",
         href: "/products",
         icon: "Package",
-        roles: ["super_merchant", "store_manager"],
+        roles: MANAGER_ROLES,
         ready: false,
         stepTag: "Step 3",
       },
@@ -47,7 +58,7 @@ export const NAV_GROUPS = Object.freeze([
         label: "Orders & PIN Unlock",
         href: "/orders",
         icon: "ShoppingBag",
-        roles: ["super_merchant", "store_manager", "cashier", "delivery_rider"],
+        roles: ALL_ROLES,
         ready: false,
         stepTag: "Step 4",
       },
@@ -56,7 +67,7 @@ export const NAV_GROUPS = Object.freeze([
         label: "Logistics & Payments",
         href: "/payments",
         icon: "CreditCard",
-        roles: ["super_merchant"],
+        roles: OWNER_ROLES,
         ready: false,
         stepTag: "Step 4",
       },
@@ -65,7 +76,7 @@ export const NAV_GROUPS = Object.freeze([
         label: "Storefront & Policies",
         href: "/storefront",
         icon: "Store",
-        roles: ["super_merchant", "store_manager"],
+        roles: MANAGER_ROLES,
         ready: false,
         stepTag: "Step 5",
       },
@@ -80,7 +91,7 @@ export const NAV_GROUPS = Object.freeze([
         label: "Active Devices",
         href: "/security/sessions",
         icon: "ShieldCheck",
-        roles: ["super_merchant", "store_manager", "cashier", "delivery_rider"],
+        roles: ALL_ROLES,
         ready: true,
       },
       {
@@ -88,7 +99,7 @@ export const NAV_GROUPS = Object.freeze([
         label: "Staff & Roles",
         href: "/staff",
         icon: "Users",
-        roles: ["super_merchant"],
+        roles: OWNER_ROLES,
         ready: false,
         stepTag: "Step 2",
       },

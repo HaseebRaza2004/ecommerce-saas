@@ -3,18 +3,20 @@
 import { useState } from "react";
 import { ArrowLeft, ArrowRight, KeyRound, MessageCircle } from "lucide-react";
 import { authService } from "@/services/auth.service";
-import { validateWhatsappStep } from "@/lib/authValidators";
+import { normalizeE164, validateWhatsappStep } from "@/lib/authValidators";
 import { useAuth } from "@/context/AuthContext";
+import { useCooldown } from "@/hooks/useCooldown";
 import { useLocale } from "@/context/LocaleContext";
 import { useToast } from "@/context/ToastContext";
 import { Input } from "@/components/ui/Input";
 import { Button } from "@/components/ui/Button";
 import { Alert } from "@/components/ui/Alert";
 
-export function WhatsappOtpPanel({ onSuccess, onBack }) {
+export function WhatsappOtpPanel({ onSuccess, onStoreSelection, onBack }) {
   const { loginWithOmniAuth } = useAuth();
   const { t } = useLocale();
   const { showToast } = useToast();
+  const { seconds, isCoolingDown, startCooldown } = useCooldown();
   const [phone, setPhone] = useState("");
   const [otpCode, setOtpCode] = useState("");
   const [otpSent, setOtpSent] = useState(false);
@@ -22,6 +24,20 @@ export function WhatsappOtpPanel({ onSuccess, onBack }) {
   const [errors, setErrors] = useState({});
   const [apiError, setApiError] = useState("");
   const [busy, setBusy] = useState(false);
+
+  const sendOtp = async () => {
+    const res = await authService.sendWhatsappOtp({
+      phone: normalizeE164(phone),
+    });
+    setOtpSent(true);
+    setDevPreview(res?.dev_otp_preview || "");
+    startCooldown(60);
+    showToast({
+      title: "OTP Sent",
+      message: "Check WhatsApp for the 6-digit code.",
+      tone: "success",
+    });
+  };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -33,23 +49,20 @@ export function WhatsappOtpPanel({ onSuccess, onBack }) {
     setBusy(true);
     try {
       if (!otpSent) {
-        const res = await authService.sendWhatsappOtp({ phone });
-        setOtpSent(true);
-        setDevPreview(res?.dev_otp_preview || "");
-        showToast({
-          title: "OTP Sent",
-          message: "Check your WhatsApp for the 6-digit code.",
-          tone: "success",
-        });
+        await sendOtp();
       } else {
-        await loginWithOmniAuth({
+        const res = await loginWithOmniAuth({
           provider: "whatsapp_otp",
-          phone: phone.trim(),
+          phone: normalizeE164(phone),
           otpCode: otpCode.trim(),
         });
+        if (res?.requires_store_selection) {
+          onStoreSelection?.(res);
+          return;
+        }
         showToast({
-          title: "Verified",
-          message: "Signed in securely via WhatsApp.",
+          title: t("welcomeBack"),
+          message: "Signed in via WhatsApp.",
           tone: "success",
         });
         onSuccess?.();
@@ -75,8 +88,8 @@ export function WhatsappOtpPanel({ onSuccess, onBack }) {
       {devPreview && (
         <Alert
           tone="info"
-          title="Local Dev OTP Preview"
-          message={`Use code ${devPreview} on localhost.`}
+          title="Dev OTP Preview"
+          message={`Use code ${devPreview}`}
         />
       )}
       <Input
@@ -106,13 +119,20 @@ export function WhatsappOtpPanel({ onSuccess, onBack }) {
         {otpSent && (
           <Button
             variant="secondary"
-            onClick={() => {
-              setOtpSent(false);
-              setOtpCode("");
-              setDevPreview("");
+            disabled={isCoolingDown || busy}
+            onClick={async () => {
+              setBusy(true);
+              setApiError("");
+              try {
+                await sendOtp();
+              } catch (err) {
+                setApiError(err.message);
+              } finally {
+                setBusy(false);
+              }
             }}
           >
-            {t("changeNumber")}
+            {isCoolingDown ? `${seconds}s` : t("resendOtp")}
           </Button>
         )}
         <Button type="submit" fullWidth size="lg" loading={busy}>

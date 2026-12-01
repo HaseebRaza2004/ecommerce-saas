@@ -1,20 +1,25 @@
 export const API = Object.freeze({
   HEALTH: "/api/health",
   AUTH: {
+    PROVIDERS: "/api/v1/auth/providers",
+    OAUTH_START: (provider) =>
+      `/api/v1/auth/oauth/${encodeURIComponent(provider)}/start?target=console`,
+    OAUTH_EXCHANGE: "/api/v1/auth/oauth/exchange",
+    SEND_EMAIL_OTP: "/api/v1/auth/email/send-otp",
+    SEND_WHATSAPP_OTP: "/api/v1/auth/whatsapp/send-otp",
+    FORGOT_PASSWORD: "/api/v1/auth/password/forgot",
+    RESET_PASSWORD: "/api/v1/auth/password/reset",
     REGISTER: "/api/v1/auth/admin/register",
     LOGIN: "/api/v1/auth/admin/login",
-    ME: "/api/v1/auth/admin/me",
+    SELECT_STORE: "/api/v1/auth/admin/select-store",
+    OMNI_LOGIN: "/api/v1/auth/admin/omni",
     REFRESH: "/api/v1/auth/admin/refresh",
+    ME: "/api/v1/auth/admin/me",
     SESSIONS: "/api/v1/auth/admin/sessions",
     LOGOUT: "/api/v1/auth/admin/logout",
     LOGOUT_ALL: "/api/v1/auth/admin/logout-all",
   },
-  OMNI_AUTH: {
-    SEND_WHATSAPP_OTP: "/api/v1/omni-auth/whatsapp/send-otp",
-    MERCHANT: "/api/v1/omni-auth/merchant",
-  },
   STAFF: {
-    LOGIN: "/api/v1/staff/login",
     BASE: "/api/v1/staff",
     BY_ID: (id) => `/api/v1/staff/${encodeURIComponent(id)}`,
   },

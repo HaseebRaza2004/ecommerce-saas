@@ -1,13 +1,16 @@
 import { API } from "@/config/apiEndpoints";
 import { ApiError, normalizeApiError } from "@/lib/apiError";
 
-const PROXY_PREFIX = "/api/proxy";
+export const PROXY_PREFIX = "/api/proxy";
+
 const SKIP_REFRESH_PATHS = [
   API.AUTH.LOGIN,
   API.AUTH.REGISTER,
   API.AUTH.REFRESH,
-  API.STAFF.LOGIN,
-  API.OMNI_AUTH.MERCHANT,
+  API.AUTH.OMNI_LOGIN,
+  API.AUTH.SELECT_STORE,
+  API.AUTH.OAUTH_EXCHANGE,
+  API.AUTH.RESET_PASSWORD,
 ];
 
 let activeRefreshPromise = null;
@@ -82,11 +85,8 @@ export async function apiRequest(
 
   if (canRefresh) {
     const refreshed = await runSingleFlightRefresh();
-    if (refreshed) {
-      res = await fetch(url, config);
-    } else if (unauthorizedHandler) {
-      unauthorizedHandler();
-    }
+    if (refreshed) res = await fetch(url, config);
+    else if (unauthorizedHandler) unauthorizedHandler();
   }
 
   const payload = await res.json().catch(() => null);
@@ -94,4 +94,4 @@ export async function apiRequest(
     throw normalizeApiError(payload?.status || res.status, payload);
   }
   return payload?.data ?? null;
-}
+};

@@ -5,30 +5,36 @@ import { Lock, Mail } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 import { useLocale } from "@/context/LocaleContext";
 import { useToast } from "@/context/ToastContext";
-import { validateLoginForm } from "@/lib/authValidators";
+import { normalizeE164, validateLoginForm } from "@/lib/authValidators";
 import { Input } from "@/components/ui/Input";
 import { Button } from "@/components/ui/Button";
 import { Alert } from "@/components/ui/Alert";
 import { WhatsappOtpPanel } from "@/components/auth/WhatsappOtpPanel";
+import { ForgotPasswordPanel } from "@/components/auth/ForgotPasswordPanel";
 import { OmniSocialButtons } from "@/components/auth/OmniSocialButtons";
 
-export function LoginForm({ onSuccess }) {
-  const { loginMerchant } = useAuth();
+export function LoginForm({ onSuccess, onStoreSelection }) {
+  const { login } = useAuth();
   const { t } = useLocale();
   const { showToast } = useToast();
-  const [showWhatsapp, setShowWhatsapp] = useState(false);
+  const [subView, setSubView] = useState("credentials");
   const [form, setForm] = useState({ identifier: "", password: "" });
   const [errors, setErrors] = useState({});
   const [apiError, setApiError] = useState("");
   const [busy, setBusy] = useState(false);
 
-  if (showWhatsapp) {
+  if (subView === "whatsapp") {
     return (
       <WhatsappOtpPanel
         onSuccess={onSuccess}
-        onBack={() => setShowWhatsapp(false)}
+        onStoreSelection={onStoreSelection}
+        onBack={() => setSubView("credentials")}
       />
     );
+  }
+
+  if (subView === "forgot") {
+    return <ForgotPasswordPanel onBack={() => setSubView("credentials")} />;
   }
 
   const handleSubmit = async (e) => {
@@ -38,12 +44,16 @@ export function LoginForm({ onSuccess }) {
     setErrors(fieldErrors);
     if (Object.keys(fieldErrors).length > 0) return;
 
+    const rawId = form.identifier.trim();
+    const identifier = rawId.includes("@") ? rawId : normalizeE164(rawId);
+
     setBusy(true);
     try {
-      await loginMerchant({
-        email: form.identifier.trim(),
-        password: form.password,
-      });
+      const res = await login({ identifier, password: form.password });
+      if (res?.requires_store_selection) {
+        onStoreSelection?.(res);
+        return;
+      }
       showToast({
         title: t("welcomeBack"),
         message: "Authenticated with Zero-Trust session.",
@@ -73,23 +83,36 @@ export function LoginForm({ onSuccess }) {
           }
           error={errors.identifier}
         />
-        <Input
-          label={t("password")}
-          type="password"
-          icon={Lock}
-          forceLtr
-          autoComplete="current-password"
-          placeholder={t("passwordPlaceholder")}
-          value={form.password}
-          onChange={(e) => setForm((p) => ({ ...p, password: e.target.value }))}
-          error={errors.password}
-        />
+        <div className="space-y-1.5">
+          <Input
+            label={t("password")}
+            type="password"
+            icon={Lock}
+            forceLtr
+            autoComplete="current-password"
+            placeholder={t("passwordPlaceholder")}
+            value={form.password}
+            onChange={(e) =>
+              setForm((p) => ({ ...p, password: e.target.value }))
+            }
+            error={errors.password}
+          />
+          <div className="flex justify-end">
+            <Button
+              variant="link"
+              onClick={() => setSubView("forgot")}
+              className="text-xs text-brand"
+            >
+              {t("forgotLink")}
+            </Button>
+          </div>
+        </div>
         <Button type="submit" fullWidth size="lg" loading={busy}>
           {t("signIn")}
         </Button>
       </form>
 
-      <OmniSocialButtons onSelectWhatsapp={() => setShowWhatsapp(true)} />
+      <OmniSocialButtons onSelectWhatsapp={() => setSubView("whatsapp")} />
     </div>
   );
 };

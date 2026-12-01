@@ -11,18 +11,23 @@ import { Button } from "@/components/ui/Button";
 import { AuthShowcasePanel } from "@/components/auth/AuthShowcasePanel";
 import { LoginForm } from "@/components/auth/LoginForm";
 import { RegisterForm } from "@/components/auth/RegisterForm";
+import { StorePickerModal } from "@/components/auth/StorePickerModal";
 
 export function UnifiedAuthScreen() {
   const { status } = useAuth();
   const { t } = useLocale();
   const router = useRouter();
   const [view, setView] = useState("login");
+  const [storeSelection, setStoreSelection] = useState(null);
 
   useEffect(() => {
     if (status === "authenticated") router.replace("/dashboard");
   }, [status, router]);
 
-  const handleSuccess = () => router.replace("/dashboard");
+  const handleSuccess = () => {
+    setStoreSelection(null);
+    router.replace("/dashboard");
+  };
 
   return (
     <div className="flex min-h-screen w-full bg-surface">
@@ -77,7 +82,10 @@ export function UnifiedAuthScreen() {
           </div>
 
           {view === "login" ? (
-            <LoginForm onSuccess={handleSuccess} />
+            <LoginForm
+              onSuccess={handleSuccess}
+              onStoreSelection={setStoreSelection}
+            />
           ) : (
             <RegisterForm onSuccess={handleSuccess} />
           )}
@@ -91,6 +99,12 @@ export function UnifiedAuthScreen() {
           <span>{t("legalLinks")}</span>
         </footer>
       </main>
+
+      <StorePickerModal
+        selection={storeSelection}
+        onClose={() => setStoreSelection(null)}
+        onSuccess={handleSuccess}
+      />
     </div>
   );
 };

@@ -1,22 +1,41 @@
 import { API } from "@/config/apiEndpoints";
-import { apiRequest } from "@/lib/apiClient";
+import { apiRequest, PROXY_PREFIX } from "@/lib/apiClient";
 
 export const authService = {
-  getMe: (signal) => apiRequest(API.AUTH.ME, { method: "GET", signal }),
+  getProviders: (signal) =>
+    apiRequest(API.AUTH.PROVIDERS, { method: "GET", signal }),
 
-  loginMerchant: ({ email, password }) =>
-    apiRequest(API.AUTH.LOGIN, {
+  getOAuthStartUrl: (provider) =>
+    `${PROXY_PREFIX}${API.AUTH.OAUTH_START(provider)}`,
+
+  exchangeOAuthCode: (code) =>
+    apiRequest(API.AUTH.OAUTH_EXCHANGE, { method: "POST", body: { code } }),
+
+  sendEmailOtp: ({ email, turnstileToken }) =>
+    apiRequest(API.AUTH.SEND_EMAIL_OTP, {
       method: "POST",
-      body: { email: email.trim(), password },
+      body: {
+        email: email.trim(),
+        ...(turnstileToken ? { turnstileToken } : {}),
+      },
+    }),
+
+  sendWhatsappOtp: ({ phone, turnstileToken }) =>
+    apiRequest(API.AUTH.SEND_WHATSAPP_OTP, {
+      method: "POST",
+      body: {
+        phone: phone.trim(),
+        ...(turnstileToken ? { turnstileToken } : {}),
+      },
     }),
 
   registerMerchant: ({
     storeName,
     domainUrl,
     email,
-    password,
     phone,
-    dbRegion,
+    password,
+    emailOtp,
   }) =>
     apiRequest(API.AUTH.REGISTER, {
       method: "POST",
@@ -24,37 +43,50 @@ export const authService = {
         storeName: storeName.trim(),
         domainUrl: domainUrl.trim().toLowerCase(),
         email: email.trim(),
-        password,
         phone: phone.trim(),
-        dbRegion: dbRegion || "asia-east",
+        password,
+        emailOtp: emailOtp.trim(),
       },
     }),
 
-  loginStaff: ({ domain, email, password }) =>
-    apiRequest(API.STAFF.LOGIN, {
+  login: ({ identifier, password, merchantId }) =>
+    apiRequest(API.AUTH.LOGIN, {
       method: "POST",
-      domain: domain.trim().toLowerCase(),
-      query: { domain: domain.trim().toLowerCase() },
-      body: { email: email.trim(), password },
+      body: {
+        identifier: identifier.trim(),
+        password,
+        ...(merchantId ? { merchantId } : {}),
+      },
     }),
 
-  sendWhatsappOtp: ({ phone }) =>
-    apiRequest(API.OMNI_AUTH.SEND_WHATSAPP_OTP, {
+  selectStore: ({ selectionToken, merchantId }) =>
+    apiRequest(API.AUTH.SELECT_STORE, {
       method: "POST",
-      body: { phone: phone.trim(), actorType: "merchant" },
+      body: { selectionToken, merchantId },
     }),
 
-  omniMerchantAuth: (payload) =>
-    apiRequest(API.OMNI_AUTH.MERCHANT, {
+  omniLogin: (payload) =>
+    apiRequest(API.AUTH.OMNI_LOGIN, { method: "POST", body: payload }),
+
+  forgotPassword: ({ email, turnstileToken }) =>
+    apiRequest(API.AUTH.FORGOT_PASSWORD, {
       method: "POST",
-      body: payload,
+      body: {
+        email: email.trim(),
+        ...(turnstileToken ? { turnstileToken } : {}),
+      },
     }),
 
+  resetPassword: ({ email, otpCode, newPassword }) =>
+    apiRequest(API.AUTH.RESET_PASSWORD, {
+      method: "POST",
+      body: { email: email.trim(), otpCode: otpCode.trim(), newPassword },
+    }),
+
+  getMe: (signal) => apiRequest(API.AUTH.ME, { method: "GET", signal }),
   getSessions: (signal) =>
     apiRequest(API.AUTH.SESSIONS, { method: "GET", signal }),
-
   logout: () => apiRequest(API.AUTH.LOGOUT, { method: "POST", body: {} }),
-
   logoutAll: () =>
     apiRequest(API.AUTH.LOGOUT_ALL, { method: "POST", body: {} }),
 };

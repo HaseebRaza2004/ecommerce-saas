@@ -11,7 +11,7 @@ export function AuthProvider({ children }) {
   const [role, setRole] = useState(null);
   const [status, setStatus] = useState("loading");
 
-  const applyAuthenticatedUser = (profile, explicitRole = null) => {
+  const applyUser = (profile, explicitRole = null) => {
     setUser(profile);
     setRole(explicitRole || profile?.role || "super_merchant");
     setStatus("authenticated");
@@ -25,8 +25,14 @@ export function AuthProvider({ children }) {
 
   const refreshProfile = async (explicitRole = null) => {
     const profile = await authService.getMe();
-    applyAuthenticatedUser(profile, explicitRole);
+    applyUser(profile, explicitRole);
     return profile;
+  };
+
+  const finalizeResult = async (result) => {
+    if (result?.requires_store_selection) return result;
+    await refreshProfile(result?.role || null);
+    return result;
   };
 
   useEffect(() => {
@@ -36,12 +42,11 @@ export function AuthProvider({ children }) {
     authService
       .getMe(controller.signal)
       .then((profile) => {
-        if (!controller.signal.aborted) applyAuthenticatedUser(profile);
+        if (!controller.signal.aborted) applyUser(profile);
       })
       .catch((err) => {
-        if (!controller.signal.aborted && err?.name !== "AbortError") {
+        if (!controller.signal.aborted && err?.name !== "AbortError")
           clearSession();
-        }
       });
 
     return () => {
@@ -50,29 +55,15 @@ export function AuthProvider({ children }) {
     };
   }, []);
 
-  const loginMerchant = async (creds) => {
-    const session = await authService.loginMerchant(creds);
-    await refreshProfile(session?.role || "super_merchant");
-    return session;
-  };
-
-  const registerMerchant = async (payload) => {
-    const session = await authService.registerMerchant(payload);
-    await refreshProfile(session?.role || "super_merchant");
-    return session;
-  };
-
-  const loginStaff = async (creds) => {
-    const session = await authService.loginStaff(creds);
-    await refreshProfile(session?.role || "store_manager");
-    return session;
-  };
-
-  const loginWithOmniAuth = async (payload) => {
-    const session = await authService.omniMerchantAuth(payload);
-    await refreshProfile(session?.role || "super_merchant");
-    return session;
-  };
+  const login = async (creds) => finalizeResult(await authService.login(creds));
+  const registerMerchant = async (data) =>
+    finalizeResult(await authService.registerMerchant(data));
+  const loginWithOmniAuth = async (data) =>
+    finalizeResult(await authService.omniLogin(data));
+  const selectStore = async (data) =>
+    finalizeResult(await authService.selectStore(data));
+  const exchangeOAuthCode = async (code) =>
+    finalizeResult(await authService.exchangeOAuthCode(code));
 
   const logout = async () => {
     try {
@@ -95,10 +86,11 @@ export function AuthProvider({ children }) {
         role,
         status,
         isAuthenticated: status === "authenticated",
-        loginMerchant,
+        login,
         registerMerchant,
-        loginStaff,
         loginWithOmniAuth,
+        selectStore,
+        exchangeOAuthCode,
         refreshProfile,
         logout,
         logoutAll,
@@ -113,4 +105,4 @@ export function useAuth() {
   const ctx = useContext(AuthContext);
   if (!ctx) throw new Error("useAuth must be used inside AuthProvider");
   return ctx;
-}
+};
