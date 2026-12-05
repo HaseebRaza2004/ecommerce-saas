@@ -18,15 +18,13 @@ export function ForgotPasswordPanel({ onBack }) {
   const { seconds, isCoolingDown, startCooldown } = useCooldown();
   const [form, setForm] = useState({ email: "", otpCode: "", newPassword: "" });
   const [step, setStep] = useState(1);
-  const [devPreview, setDevPreview] = useState("");
   const [errors, setErrors] = useState({});
   const [apiError, setApiError] = useState("");
   const [busy, setBusy] = useState(false);
 
   const requestCode = async () => {
-    const res = await authService.forgotPassword({ email: form.email });
+    await authService.forgotPassword({ email: form.email });
     setStep(2);
-    setDevPreview(res?.dev_otp_preview || "");
     startCooldown(60);
     showToast({
       title: t("resetCodeSent"),
@@ -59,6 +57,7 @@ export function ForgotPasswordPanel({ onBack }) {
     setBusy(true);
     try {
       await authService.resetPassword(form);
+      setForm({ email: "", otpCode: "", newPassword: "" });
       showToast({
         title: t("passwordUpdated"),
         message: t("passwordUpdatedSub"),
@@ -76,6 +75,7 @@ export function ForgotPasswordPanel({ onBack }) {
     <form
       onSubmit={handleSubmit}
       className="animate-fade-in space-y-4 text-start"
+      autoComplete="off"
       noValidate
     >
       <div className="space-y-1">
@@ -83,18 +83,12 @@ export function ForgotPasswordPanel({ onBack }) {
         <p className="text-xs text-muted">{t("forgotSub")}</p>
       </div>
       {apiError && <Alert tone="error" message={apiError} />}
-      {devPreview && (
-        <Alert
-          tone="info"
-          title="Dev Reset OTP"
-          message={`Use code ${devPreview}`}
-        />
-      )}
       <Input
         label={t("businessEmail")}
         type="email"
         icon={Mail}
         forceLtr
+        autoComplete="off"
         disabled={step === 2 || busy}
         value={form.email}
         onChange={(e) => setForm((p) => ({ ...p, email: e.target.value }))}
@@ -106,6 +100,7 @@ export function ForgotPasswordPanel({ onBack }) {
             label={t("otpCode")}
             icon={KeyRound}
             forceLtr
+            autoComplete="one-time-code"
             inputMode="numeric"
             maxLength={6}
             placeholder="482910"

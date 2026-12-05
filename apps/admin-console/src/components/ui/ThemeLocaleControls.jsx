@@ -28,6 +28,8 @@ export function ThemeLocaleControls({ compact = false }) {
       <Dropdown
         size="sm"
         icon={Palette}
+        align="end"
+        contentAlign="start"
         value={theme}
         onChange={setTheme}
         options={themeOptions}
@@ -35,17 +37,20 @@ export function ThemeLocaleControls({ compact = false }) {
       <Dropdown
         size="sm"
         icon={Globe}
+        align="end"
+        contentAlign="start"
         value={locale}
         onChange={setLocale}
         options={localeOptions}
       />
       <Button
         variant="secondary"
-        size="iconSm"
+        size="icon"
         onClick={toggleMode}
         aria-label={
           mode === "dark" ? "Switch to light mode" : "Switch to dark mode"
         }
+        className="size-8.5 rounded-lg"
       >
         {mode === "dark" ? (
           <Sun className="size-4" />

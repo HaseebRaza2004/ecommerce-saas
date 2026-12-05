@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import { createPortal } from "react-dom";
 import { AlertTriangle, X } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 
@@ -20,13 +21,18 @@ export function ConfirmModal({
     const onKey = (e) => {
       if (e.key === "Escape" && !loading) onClose?.();
     };
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
     window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener("keydown", onKey);
+    };
   }, [open, loading, onClose]);
 
-  if (!open) return null;
+  if (!open || typeof document === "undefined") return null;
 
-  return (
+  return createPortal(
     <div
       className="fixed inset-0 z-50 flex items-center justify-center p-4"
       role="dialog"
@@ -37,7 +43,7 @@ export function ConfirmModal({
         onClick={() => !loading && onClose?.()}
         className="fixed inset-0 bg-black/45 backdrop-blur-[2px]"
       />
-      <div className="animate-fade-in relative z-10 w-full max-w-md rounded-2xl border border-line bg-surface p-5 shadow-2xl text-start">
+      <div className="animate-fade-in relative z-10 w-full max-w-md rounded-2xl border border-line bg-surface p-5 text-start shadow-2xl">
         <div className="flex items-start justify-between gap-3">
           <div className="flex items-start gap-3">
             <div
@@ -53,7 +59,7 @@ export function ConfirmModal({
             </div>
           </div>
           <Button
-            variant="ghost"
+            variant="plain"
             size="iconSm"
             disabled={loading}
             onClick={onClose}
@@ -81,6 +87,7 @@ export function ConfirmModal({
           </Button>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body,
   );
-}
+};

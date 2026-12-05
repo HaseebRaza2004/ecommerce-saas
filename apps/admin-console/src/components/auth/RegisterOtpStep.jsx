@@ -10,7 +10,6 @@ export function RegisterOtpStep({
   email,
   emailOtp,
   onChangeOtp,
-  devPreview,
   otpError,
   apiError,
   busy,
@@ -26,6 +25,7 @@ export function RegisterOtpStep({
     <form
       onSubmit={onSubmit}
       className="animate-fade-in space-y-4 text-start"
+      autoComplete="off"
       noValidate
     >
       <Alert
@@ -33,19 +33,13 @@ export function RegisterOtpStep({
         title={t("verifyEmailTitle")}
         message={`${t("verifyEmailSub")} ${email}`}
       />
-      {devPreview && (
-        <Alert
-          tone="success"
-          title="Dev Email OTP"
-          message={`Use code ${devPreview}`}
-        />
-      )}
       {apiError && <Alert tone="error" message={apiError} />}
 
       <Input
         label={t("otpCode")}
         icon={KeyRound}
         forceLtr
+        autoComplete="one-time-code"
         inputMode="numeric"
         maxLength={6}
         placeholder="482910"

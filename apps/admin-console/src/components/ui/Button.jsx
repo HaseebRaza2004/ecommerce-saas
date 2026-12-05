@@ -8,12 +8,14 @@ const VARIANTS = {
   secondary: "bg-surface text-ink border-line hover:bg-surface-subtle",
   ghost:
     "bg-transparent text-muted border-transparent hover:bg-surface-subtle hover:text-ink",
+  plain: "bg-transparent text-muted border-transparent hover:text-ink",
+  sidebarPlain:
+    "bg-transparent text-sidebar-muted border-transparent hover:text-white",
   danger: "bg-danger text-white border-transparent hover:opacity-90",
-  dangerGhost:
-    "bg-transparent text-muted border-line hover:border-danger/30 hover:bg-danger-soft hover:text-danger",
   soft: "bg-brand-soft text-brand border-transparent hover:opacity-90",
-  sidebarGhost:
-    "bg-transparent text-sidebar-muted border-transparent hover:bg-white/10 hover:text-white",
+  menuItem:
+    "bg-transparent text-ink border-transparent hover:bg-surface-subtle",
+  menuItemActive: "bg-brand-soft text-ink border-transparent",
   link: "bg-transparent text-muted border-transparent hover:text-ink px-0 h-auto",
 };
 
@@ -23,13 +25,22 @@ const SIZES = {
   md: "h-10 px-4 text-sm rounded-xl gap-2",
   lg: "h-11 px-5 text-sm rounded-xl gap-2",
   icon: "size-9 p-0 rounded-xl",
-  iconSm: "size-8 p-0 rounded-lg",
+  iconSm: "size-7 p-0 rounded-lg",
+  auto: "h-auto",
+};
+
+const ALIGNS = {
+  center: "justify-center",
+  start: "justify-start text-start",
+  between: "justify-between text-start",
+  end: "justify-end text-end",
 };
 
 export function Button({
   children,
   variant = "primary",
   size = "md",
+  align = "center",
   loading = false,
   disabled = false,
   fullWidth = false,
@@ -37,13 +48,11 @@ export function Button({
   className = "",
   ...props
 }) {
-  const isDisabled = disabled || loading;
-
   return (
     <button
       type={type}
-      disabled={isDisabled}
-      className={`inline-flex cursor-pointer items-center justify-center border font-medium transition-all duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand disabled:cursor-not-allowed disabled:opacity-60 ${VARIANTS[variant] || VARIANTS.primary} ${variant === "link" ? "" : SIZES[size] || SIZES.md} ${fullWidth ? "w-full" : ""} ${className}`}
+      disabled={disabled || loading}
+      className={`inline-flex cursor-pointer items-center border font-medium transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand disabled:cursor-not-allowed disabled:opacity-60 ${ALIGNS[align] || ALIGNS.center} ${VARIANTS[variant] || VARIANTS.primary} ${variant === "link" ? "" : SIZES[size] || SIZES.md} ${fullWidth ? "w-full" : ""} ${className}`}
       {...props}
     >
       {loading && (
@@ -52,4 +61,4 @@ export function Button({
       {children}
     </button>
   );
-};
+}

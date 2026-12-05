@@ -20,17 +20,13 @@ export function WhatsappOtpPanel({ onSuccess, onStoreSelection, onBack }) {
   const [phone, setPhone] = useState("");
   const [otpCode, setOtpCode] = useState("");
   const [otpSent, setOtpSent] = useState(false);
-  const [devPreview, setDevPreview] = useState("");
   const [errors, setErrors] = useState({});
   const [apiError, setApiError] = useState("");
   const [busy, setBusy] = useState(false);
 
   const sendOtp = async () => {
-    const res = await authService.sendWhatsappOtp({
-      phone: normalizeE164(phone),
-    });
+    await authService.sendWhatsappOtp({ phone: normalizeE164(phone) });
     setOtpSent(true);
-    setDevPreview(res?.dev_otp_preview || "");
     startCooldown(60);
     showToast({
       title: "OTP Sent",
@@ -56,6 +52,8 @@ export function WhatsappOtpPanel({ onSuccess, onStoreSelection, onBack }) {
           phone: normalizeE164(phone),
           otpCode: otpCode.trim(),
         });
+        setPhone("");
+        setOtpCode("");
         if (res?.requires_store_selection) {
           onStoreSelection?.(res);
           return;
@@ -78,6 +76,7 @@ export function WhatsappOtpPanel({ onSuccess, onStoreSelection, onBack }) {
     <form
       onSubmit={handleSubmit}
       className="animate-fade-in space-y-4 text-start"
+      autoComplete="off"
       noValidate
     >
       <div className="space-y-1">
@@ -85,17 +84,11 @@ export function WhatsappOtpPanel({ onSuccess, onStoreSelection, onBack }) {
         <p className="text-xs text-muted">{t("whatsappSub")}</p>
       </div>
       {apiError && <Alert tone="error" message={apiError} />}
-      {devPreview && (
-        <Alert
-          tone="info"
-          title="Dev OTP Preview"
-          message={`Use code ${devPreview}`}
-        />
-      )}
       <Input
         label={t("whatsappPhone")}
         icon={MessageCircle}
         forceLtr
+        autoComplete="off"
         placeholder="+923001234567"
         value={phone}
         disabled={otpSent || busy}
@@ -107,6 +100,7 @@ export function WhatsappOtpPanel({ onSuccess, onStoreSelection, onBack }) {
           label={t("otpCode")}
           icon={KeyRound}
           forceLtr
+          autoComplete="one-time-code"
           inputMode="numeric"
           maxLength={6}
           placeholder="482910"

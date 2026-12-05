@@ -63,7 +63,7 @@ export function Input({
         />
         {isPassword && (
           <Button
-            variant="ghost"
+            variant="plain"
             size="iconSm"
             onClick={() => setShowPassword((prev) => !prev)}
             aria-label={showPassword ? "Hide password" : "Show password"}

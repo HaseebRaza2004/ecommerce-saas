@@ -4,6 +4,12 @@ import { useEffect, useId, useRef, useState } from "react";
 import { Check, ChevronDown } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 
+const POPOVER_ALIGN = {
+  start: "start-0",
+  center: "start-1/2 -translate-x-1/2 rtl:translate-x-1/2",
+  end: "end-0",
+};
+
 export function Dropdown({
   label,
   value,
@@ -13,13 +19,13 @@ export function Dropdown({
   icon: Icon,
   size = "md",
   align = "end",
+  contentAlign = "start",
   error,
   className = "",
 }) {
   const id = useId();
   const rootRef = useRef(null);
   const [open, setOpen] = useState(false);
-
   const selected = options.find((opt) => opt.value === value);
 
   useEffect(() => {
@@ -40,6 +46,7 @@ export function Dropdown({
   }, [open]);
 
   const isCompact = size === "sm";
+  const rowAlign = contentAlign === "start" ? "between" : contentAlign;
 
   return (
     <div
@@ -55,10 +62,11 @@ export function Dropdown({
         id={id}
         variant="secondary"
         size={isCompact ? "sm" : "md"}
+        align="between"
         aria-haspopup="listbox"
         aria-expanded={open}
         onClick={() => setOpen((prev) => !prev)}
-        className={`justify-between font-normal ${isCompact ? "h-8 px-2.5 text-xs" : "w-full px-3.5 text-sm"} ${error ? "border-danger" : ""}`}
+        className={`font-normal ${isCompact ? "h-8.5 px-2.5 text-xs" : "w-full px-3.5 text-sm"} ${error ? "border-danger" : ""}`}
       >
         <span className="flex min-w-0 items-center gap-2">
           {Icon && (
@@ -76,7 +84,7 @@ export function Dropdown({
       {open && (
         <div
           role="listbox"
-          className={`animate-fade-in absolute top-full z-50 mt-1.5 max-h-60 min-w-44 overflow-y-auto rounded-xl border border-line bg-surface p-1 shadow-xl ${isCompact ? "" : "w-full"} ${align === "start" ? "inset-s-0" : "inset-e-0"}`}
+          className={`animate-fade-in absolute top-full z-50 mt-1.5 max-h-64 min-w-52 overflow-y-auto rounded-xl border border-line bg-surface p-1.5 shadow-xl ${isCompact ? "" : "w-full"} ${POPOVER_ALIGN[align] || POPOVER_ALIGN.end}`}
         >
           {options.map((opt) => {
             const active = opt.value === value;
@@ -85,17 +93,14 @@ export function Dropdown({
                 key={opt.value}
                 role="option"
                 aria-selected={active}
-                variant="ghost"
-                size="sm"
+                variant={active ? "menuItemActive" : "menuItem"}
+                size="auto"
+                align={rowAlign}
                 onClick={() => {
                   onChange(opt.value);
                   setOpen(false);
                 }}
-                className={`w-full justify-between rounded-lg px-2.5 py-2 text-start text-xs ${
-                  active
-                    ? "bg-brand-soft font-semibold text-brand hover:bg-brand-soft"
-                    : "text-ink"
-                }`}
+                className={`w-full gap-2.5 rounded-lg px-2.5 py-2 text-xs ${active ? "font-semibold text-brand" : "font-normal text-ink"}`}
               >
                 <span className="flex min-w-0 items-center gap-2">
                   {opt.swatches && (
@@ -124,4 +129,4 @@ export function Dropdown({
       )}
     </div>
   );
-}
+};

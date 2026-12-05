@@ -50,6 +50,7 @@ export function LoginForm({ onSuccess, onStoreSelection }) {
     setBusy(true);
     try {
       const res = await login({ identifier, password: form.password });
+      setForm({ identifier: "", password: "" });
       if (res?.requires_store_selection) {
         onStoreSelection?.(res);
         return;
@@ -69,13 +70,19 @@ export function LoginForm({ onSuccess, onStoreSelection }) {
 
   return (
     <div className="space-y-5">
-      <form onSubmit={handleSubmit} className="space-y-4" noValidate>
+      <form
+        onSubmit={handleSubmit}
+        className="space-y-4"
+        autoComplete="off"
+        noValidate
+      >
         {apiError && <Alert tone="error" message={apiError} />}
         <Input
           label={t("emailOrPhone")}
           icon={Mail}
           forceLtr
-          autoComplete="username"
+          name="commercia_login_id"
+          autoComplete="off"
           placeholder={t("emailPlaceholder")}
           value={form.identifier}
           onChange={(e) =>
@@ -89,7 +96,8 @@ export function LoginForm({ onSuccess, onStoreSelection }) {
             type="password"
             icon={Lock}
             forceLtr
-            autoComplete="current-password"
+            name="commercia_login_secret"
+            autoComplete="new-password"
             placeholder={t("passwordPlaceholder")}
             value={form.password}
             onChange={(e) =>

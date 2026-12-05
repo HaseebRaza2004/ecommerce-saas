@@ -160,48 +160,83 @@
   --color-warning-soft: var(--warning-soft);
   --color-success: var(--success);
   --color-success-soft: var(--success-soft);
-  --font-sans: var(--font-geist-sans), var(--font-arabic), system-ui, sans-serif;
+  --font-sans:
+    var(--font-geist-sans), var(--font-arabic), system-ui, sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, monospace;
 }
 
 @keyframes fadeIn {
-  from { opacity: 0; transform: translateY(6px); }
-  to { opacity: 1; transform: translateY(0); }
+  from {
+    opacity: 0;
+    translate: 0 6px;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
 }
 
 @keyframes drawerInEnd {
-  from { opacity: 0; transform: translateX(24px); }
-  to { opacity: 1; transform: translateX(0); }
-}
-
-[dir="rtl"] .animate-drawer-in {
-  animation: drawerInRtl 220ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  from {
+    opacity: 0;
+    translate: 24px 0;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
 }
 
 @keyframes drawerInRtl {
-  from { opacity: 0; transform: translateX(-24px); }
-  to { opacity: 1; transform: translateX(0); }
+  from {
+    opacity: 0;
+    translate: -24px 0;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
 }
 
 .animate-fade-in {
-  animation: fadeIn 200ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation: fadeIn 180ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .animate-drawer-in {
-  animation: drawerInEnd 220ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation: drawerInEnd 220ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+[dir="rtl"] .animate-drawer-in {
+  animation: drawerInRtl 220ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 /* Responsive Device Typography Scale (sm / md / lg / xl) */
-html { font-size: 14px; }
-@media (min-width: 768px) { html { font-size: 15px; } }
-@media (min-width: 1024px) { html { font-size: 15.5px; } }
-@media (min-width: 1280px) { html { font-size: 16px; } }
+html {
+  font-size: 14px;
+}
+@media (min-width: 768px) {
+  html {
+    font-size: 15px;
+  }
+}
+@media (min-width: 1024px) {
+  html {
+    font-size: 15.5px;
+  }
+}
+@media (min-width: 1280px) {
+  html {
+    font-size: 16px;
+  }
+}
 
 body {
   background-color: var(--canvas);
   color: var(--ink);
   font-family: var(--font-sans);
-  transition: background-color 180ms ease, color 180ms ease;
+  transition:
+    background-color 180ms ease,
+    color 180ms ease;
 }
 
 /* Theme-matched slim scrollbars */

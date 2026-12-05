@@ -97,4 +97,5 @@ export const ur = Object.freeze({
   oauthFailedTitle: "سائن ان مکمل نہیں ہو سکا",
   oauthMissingCode: "پرووائیڈر کی طرف سے کوڈ موصول نہیں ہوا۔",
   backToSignIn: "سائن ان پر واپس جائیں",
+  searchTrigger: "کنسول تلاش کریں...",
 });

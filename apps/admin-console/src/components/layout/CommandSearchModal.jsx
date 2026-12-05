@@ -1,9 +1,9 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import { createPortal } from "react-dom";
 import { useRouter } from "next/navigation";
 import {
-  ArrowRight,
   CornerDownLeft,
   LayoutDashboard,
   Search,
@@ -12,6 +12,7 @@ import {
 import { useLocale } from "@/context/LocaleContext";
 import { Input } from "@/components/ui/Input";
 import { Button } from "@/components/ui/Button";
+import { SearchResultRow } from "@/components/layout/SearchResultRow";
 
 const SEARCH_ITEMS = [
   {
@@ -50,72 +51,55 @@ const SEARCH_ITEMS = [
   },
 ];
 
-export function CommandSearchModal({ open, onClose }) {
+function CommandSearchDialog({ onClose }) {
   const router = useRouter();
   const { t } = useLocale();
   const [query, setQuery] = useState("");
   const [activeIdx, setActiveIdx] = useState(0);
 
   const q = query.trim().toLowerCase();
-  const filtered = useMemo(
-    () =>
-      SEARCH_ITEMS.filter(
-        (item) =>
-          item.label.toLowerCase().includes(q) ||
-          item.meta.toLowerCase().includes(q),
-      ),
-    [q],
-  );
-  const topItems = useMemo(
-    () => filtered.filter((i) => i.section === "top"),
-    [filtered],
-  );
-  const gotoItems = useMemo(
-    () => filtered.filter((i) => i.section === "goto"),
-    [filtered],
-  );
-  const flatList = useMemo(
-    () => [...topItems, ...gotoItems],
-    [topItems, gotoItems],
-  );
+  const { topItems, gotoItems, flatList } = useMemo(() => {
+    const matched = SEARCH_ITEMS.filter(
+      (i) =>
+        i.label.toLowerCase().includes(q) || i.meta.toLowerCase().includes(q),
+    );
+    const top = matched.filter((i) => i.section === "top");
+    const go = matched.filter((i) => i.section === "goto");
+    return { topItems: top, gotoItems: go, flatList: [...top, ...go] };
+  }, [q]);
+
   const safeIdx =
     flatList.length > 0 ? Math.min(activeIdx, flatList.length - 1) : 0;
-
-  useEffect(() => {
-    const onKey = (e) => {
-      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
-        e.preventDefault();
-        onClose("toggle");
-        return;
-      }
-      if (!open) return;
-      if (e.key === "Escape") onClose(false);
-      if (e.key === "ArrowDown" && flatList.length > 0) {
-        e.preventDefault();
-        setActiveIdx((prev) => (prev + 1) % flatList.length);
-      }
-      if (e.key === "ArrowUp" && flatList.length > 0) {
-        e.preventDefault();
-        setActiveIdx((prev) => (prev - 1 + flatList.length) % flatList.length);
-      }
-      if (e.key === "Enter" && flatList[safeIdx]) {
-        e.preventDefault();
-        router.push(flatList[safeIdx].href);
-        onClose(false);
-      }
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [open, onClose, flatList, safeIdx, router]);
-
-  if (!open) return null;
 
   const selectItem = (href) => {
     router.push(href);
     onClose(false);
   };
 
-  return (
+  useEffect(() => {
+    const onKeyDown = (e) => {
+      if (e.key === "Escape") {
+        e.preventDefault();
+        onClose(false);
+      } else if (e.key === "ArrowDown" && flatList.length > 0) {
+        e.preventDefault();
+        setActiveIdx((prev) => (prev + 1) % flatList.length);
+      } else if (e.key === "ArrowUp" && flatList.length > 0) {
+        e.preventDefault();
+        setActiveIdx((prev) => (prev - 1 + flatList.length) % flatList.length);
+      } else if (e.key === "Enter" && flatList[safeIdx]) {
+        e.preventDefault();
+        router.push(flatList[safeIdx].href);
+        onClose(false);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [flatList, safeIdx, router, onClose]);
+
+  if (typeof document === "undefined") return null;
+
+  return createPortal(
     <div
       className="fixed inset-0 z-50 flex items-start justify-center p-4 pt-16 sm:pt-20"
       role="dialog"
@@ -132,6 +116,7 @@ export function CommandSearchModal({ open, onClose }) {
           <Input
             variant="ghost"
             autoFocus
+            autoComplete="off"
             value={query}
             onChange={(e) => {
               setQuery(e.target.value);
@@ -143,7 +128,7 @@ export function CommandSearchModal({ open, onClose }) {
             variant="secondary"
             size="xs"
             onClick={() => onClose(false)}
-            className="h-6 px-2 font-mono text-[11px] text-muted"
+            className="h-6.5 shrink-0 px-2 font-mono text-[11px] text-muted"
           >
             esc
           </Button>
@@ -159,34 +144,17 @@ export function CommandSearchModal({ open, onClose }) {
               <div className="space-y-1">
                 {topItems.map((item) => {
                   const idx = flatList.indexOf(item);
-                  const active = idx === safeIdx;
                   return (
-                    <Button
+                    <SearchResultRow
                       key={item.id}
-                      variant="ghost"
-                      onMouseEnter={() => setActiveIdx(idx)}
-                      onClick={() => selectItem(item.href)}
-                      className={`h-auto w-full justify-between rounded-xl px-3 py-2.5 text-start ${active ? "bg-brand-soft text-ink hover:bg-brand-soft" : ""}`}
-                    >
-                      <span className="flex min-w-0 items-center gap-3">
-                        <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-surface-subtle text-xs font-bold text-ink">
-                          {item.code}
-                        </span>
-                        <span className="min-w-0">
-                          <span className="block truncate text-sm font-semibold text-ink">
-                            {item.label}
-                          </span>
-                          <span className="block truncate text-xs font-normal text-muted">
-                            {item.meta}
-                          </span>
-                        </span>
-                      </span>
-                      <ArrowRight className="size-4 shrink-0 text-muted rtl:rotate-180" />
-                    </Button>
+                      item={item}
+                      active={idx === safeIdx}
+                      onHover={() => setActiveIdx(idx)}
+                      onSelect={selectItem}
+                    />
                   );
                 })}
               </div>
-
               {gotoItems.length > 0 && (
                 <div className="space-y-1 pt-1">
                   <p className="px-3 pb-1 text-[10px] font-semibold tracking-wider uppercase text-muted">
@@ -194,31 +162,14 @@ export function CommandSearchModal({ open, onClose }) {
                   </p>
                   {gotoItems.map((item) => {
                     const idx = flatList.indexOf(item);
-                    const active = idx === safeIdx;
-                    const Icon = item.icon;
                     return (
-                      <Button
+                      <SearchResultRow
                         key={item.id}
-                        variant="ghost"
-                        onMouseEnter={() => setActiveIdx(idx)}
-                        onClick={() => selectItem(item.href)}
-                        className={`h-auto w-full justify-between rounded-xl px-3 py-2.5 text-start ${active ? "bg-brand-soft text-ink hover:bg-brand-soft" : ""}`}
-                      >
-                        <span className="flex min-w-0 items-center gap-3">
-                          <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-surface-subtle text-muted">
-                            <Icon className="size-4" />
-                          </span>
-                          <span className="min-w-0">
-                            <span className="block truncate text-sm font-medium text-ink">
-                              {item.label}
-                            </span>
-                            <span className="block truncate text-xs font-normal text-muted">
-                              {item.meta}
-                            </span>
-                          </span>
-                        </span>
-                        <ArrowRight className="size-4 shrink-0 text-muted rtl:rotate-180" />
-                      </Button>
+                        item={item}
+                        active={idx === safeIdx}
+                        onHover={() => setActiveIdx(idx)}
+                        onSelect={selectItem}
+                      />
                     );
                   })}
                 </div>
@@ -227,27 +178,43 @@ export function CommandSearchModal({ open, onClose }) {
           )}
         </div>
 
-        <footer className="flex flex-wrap items-center gap-4 border-t border-line bg-surface-subtle/50 px-4 py-2.5 text-[11px] text-muted">
+        <footer className="flex flex-wrap items-center gap-4 border-t border-line bg-surface-subtle/60 px-4 py-2.5 text-[11px] text-muted">
           <span className="inline-flex items-center gap-1.5">
-            <kbd className="rounded border border-line bg-surface px-1.5 py-0.5 font-mono text-[10px]">
+            <kbd className="rounded-md border border-line bg-surface px-1.5 py-0.5 font-mono text-[10px]">
               ↑↓
             </kbd>
             {t("move")}
           </span>
           <span className="inline-flex items-center gap-1.5">
-            <kbd className="inline-flex items-center rounded border border-line bg-surface px-1.5 py-0.5 font-mono text-[10px]">
+            <kbd className="inline-flex items-center rounded-md border border-line bg-surface px-1.5 py-0.5 font-mono text-[10px]">
               <CornerDownLeft className="size-2.5" />
             </kbd>
             {t("open")}
           </span>
           <span className="inline-flex items-center gap-1.5">
-            <kbd className="rounded border border-line bg-surface px-1.5 py-0.5 font-mono text-[10px]">
+            <kbd className="rounded-md border border-line bg-surface px-1.5 py-0.5 font-mono text-[10px]">
               esc
             </kbd>
             {t("close")}
           </span>
         </footer>
       </div>
-    </div>
+    </div>,
+    document.body,
   );
+}
+
+export function CommandSearchModal({ open, onClose }) {
+  useEffect(() => {
+    const onShortcut = (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        onClose("toggle");
+      }
+    };
+    window.addEventListener("keydown", onShortcut);
+    return () => window.removeEventListener("keydown", onShortcut);
+  }, [onClose]);
+
+  return open ? <CommandSearchDialog onClose={onClose} /> : null;
 };

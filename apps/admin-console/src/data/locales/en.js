@@ -101,4 +101,5 @@ export const en = Object.freeze({
   oauthFailedTitle: "Sign-in could not be completed",
   oauthMissingCode: "Missing authorization code from provider.",
   backToSignIn: "Back to Sign in",
+  searchTrigger: "Search console...",
 });

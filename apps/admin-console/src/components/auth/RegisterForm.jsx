@@ -19,21 +19,22 @@ import { Alert } from "@/components/ui/Alert";
 import { PasswordStrengthBar } from "@/components/auth/PasswordStrengthBar";
 import { RegisterOtpStep } from "@/components/auth/RegisterOtpStep";
 
+const EMPTY_FORM = {
+  storeName: "",
+  domainUrl: "",
+  email: "",
+  phone: "",
+  password: "",
+  emailOtp: "",
+};
+
 export function RegisterForm({ onSuccess }) {
   const { registerMerchant } = useAuth();
   const { t } = useLocale();
   const { showToast } = useToast();
   const { seconds, isCoolingDown, startCooldown } = useCooldown();
   const [step, setStep] = useState(1);
-  const [form, setForm] = useState({
-    storeName: "",
-    domainUrl: "",
-    email: "",
-    phone: "",
-    password: "",
-    emailOtp: "",
-  });
-  const [devPreview, setDevPreview] = useState("");
+  const [form, setForm] = useState(EMPTY_FORM);
   const [errors, setErrors] = useState({});
   const [apiError, setApiError] = useState("");
   const [busy, setBusy] = useState(false);
@@ -42,8 +43,7 @@ export function RegisterForm({ onSuccess }) {
     setForm((p) => ({ ...p, [key]: e.target.value }));
 
   const sendOtp = async () => {
-    const res = await authService.sendEmailOtp({ email: form.email });
-    setDevPreview(res?.dev_otp_preview || "");
+    await authService.sendEmailOtp({ email: form.email });
     setStep(2);
     startCooldown(60);
     showToast({
@@ -82,6 +82,7 @@ export function RegisterForm({ onSuccess }) {
         domainUrl: sanitizeDomain(form.domainUrl),
         phone: normalizeE164(form.phone),
       });
+      setForm(EMPTY_FORM);
       showToast({
         title: t("createStore"),
         message: "Your merchant console is ready.",
@@ -100,7 +101,6 @@ export function RegisterForm({ onSuccess }) {
       <RegisterOtpStep
         email={form.email}
         emailOtp={form.emailOtp}
-        devPreview={devPreview}
         otpError={errors.emailOtp}
         apiError={apiError}
         busy={busy}
@@ -128,12 +128,18 @@ export function RegisterForm({ onSuccess }) {
   }
 
   return (
-    <form onSubmit={handleStep1} className="space-y-3.5" noValidate>
+    <form
+      onSubmit={handleStep1}
+      className="space-y-3.5"
+      autoComplete="off"
+      noValidate
+    >
       {apiError && <Alert tone="error" message={apiError} />}
       <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
         <Input
           label={t("storeName")}
           icon={Store}
+          autoComplete="off"
           placeholder="Electro Hub"
           value={form.storeName}
           onChange={update("storeName")}
@@ -143,6 +149,7 @@ export function RegisterForm({ onSuccess }) {
           label={t("storeDomain")}
           icon={Globe}
           forceLtr
+          autoComplete="off"
           placeholder="electrohub.pk"
           value={form.domainUrl}
           onChange={update("domainUrl")}
@@ -155,7 +162,8 @@ export function RegisterForm({ onSuccess }) {
           type="email"
           icon={Mail}
           forceLtr
-          autoComplete="email"
+          name="commercia_reg_email"
+          autoComplete="off"
           placeholder={t("emailPlaceholder")}
           value={form.email}
           onChange={update("email")}
@@ -165,6 +173,7 @@ export function RegisterForm({ onSuccess }) {
           label={t("whatsappPhone")}
           icon={Phone}
           forceLtr
+          autoComplete="off"
           placeholder="+923001234567"
           value={form.phone}
           onChange={update("phone")}
@@ -176,6 +185,7 @@ export function RegisterForm({ onSuccess }) {
         type="password"
         icon={Lock}
         forceLtr
+        name="commercia_reg_secret"
         autoComplete="new-password"
         placeholder={t("strongPassPlaceholder")}
         value={form.password}

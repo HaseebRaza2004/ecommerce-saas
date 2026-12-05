@@ -98,4 +98,5 @@ export const ar = Object.freeze({
   oauthFailedTitle: "تعذر إكمال تسجيل الدخول",
   oauthMissingCode: "رمز التفويض مفقود من المزود.",
   backToSignIn: "العودة لتسجيل الدخول",
+  searchTrigger: "بحث في اللوحة...",
 });

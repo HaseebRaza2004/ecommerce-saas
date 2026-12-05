@@ -1,7 +1,8 @@
 "use client";
 
 import { createContext, useContext, useState } from "react";
-import { CheckCircle2, AlertTriangle, Info, XCircle, X } from "lucide-react";
+import { AlertTriangle, CheckCircle2, Info, X, XCircle } from "lucide-react";
+import { Button } from "@/components/ui/Button";
 
 const ToastContext = createContext(null);
 
@@ -29,9 +30,7 @@ export function ToastProvider({ children }) {
   const showToast = ({ title, message, tone = "info", duration = 4000 }) => {
     const id = `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
     setToasts((prev) => [...prev.slice(-3), { id, title, message, tone }]);
-    if (duration > 0) {
-      window.setTimeout(() => dismissToast(id), duration);
-    }
+    if (duration > 0) window.setTimeout(() => dismissToast(id), duration);
   };
 
   return (
@@ -58,14 +57,14 @@ export function ToastProvider({ children }) {
                 <p className="text-xs text-muted">{item.message}</p>
               )}
             </div>
-            <button
-              type="button"
+            <Button
+              variant="plain"
+              size="iconSm"
               onClick={() => dismissToast(item.id)}
               aria-label="Dismiss notification"
-              className="rounded-md p-1 text-muted transition-colors hover:bg-surface-subtle hover:text-ink"
             >
               <X className="size-4" />
-            </button>
+            </Button>
           </div>
         ))}
       </div>
@@ -77,4 +76,4 @@ export function useToast() {
   const ctx = useContext(ToastContext);
   if (!ctx) throw new Error("useToast must be used inside ToastProvider");
   return ctx;
-}
+};
