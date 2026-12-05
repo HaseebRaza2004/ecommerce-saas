@@ -12,6 +12,7 @@ import { validateOmniAuthInput } from "./validators/omniAuth.validator.js";
 import { resolveCustomerIdentityService } from "./services/resolveCustomerIdentity.service.js";
 import { resolveMerchantIdentityService } from "./services/resolveMerchantIdentity.service.js";
 import { AppError } from "../../../../core/errors/AppError.js";
+import { assertProviderEnabled } from "../providers/providerRegistry.js";
 
 const verifyProviderProof = async (data, actorType, merchantId = "console") => {
   if (data.provider === "email_password") {
@@ -19,9 +20,11 @@ const verifyProviderProof = async (data, actorType, merchantId = "console") => {
       "Use dedicated email/password login or register endpoints.",
       400,
     );
-  };
+  }
 
-  const provider = getAuthProvider(data.provider);
+  const target = actorType === "customer" ? "storefront" : "console";
+  const provider = assertProviderEnabled(data.provider, target);
+
   if (provider.type === "otp") {
     const verified = await provider.verifyOtp({
       phone: data.phone,

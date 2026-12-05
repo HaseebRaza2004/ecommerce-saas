@@ -1,7 +1,7 @@
 import { sendResponse } from "../../../../utils/responseHandler.js";
 import { extractClientIp } from "../../../../utils/ip.util.js";
 import { verifyTurnstileToken } from "../../../../core/security/turnstile.service.js";
-import { issueOtpService } from "../../../../core/security/otpVault.service.js";
+import { issueOtpService, rollbackOtpIssueService } from "../../../../core/security/otpVault.service.js";
 import { sendTransactionalEmail } from "../../../../core/email/emailDispatcher.service.js";
 import { buildOtpEmailTemplate } from "../../../../core/email/otpTemplates.util.js";
 import { whatsappProvider } from "../providers/whatsapp.provider.js";
@@ -15,6 +15,7 @@ import {
   requestPasswordResetService,
   confirmPasswordResetService,
 } from "./services/passwordReset.service.js";
+import { assertProviderEnabled } from "../providers/providerRegistry.js";
 
 const createEmailOtpHandler = (target) => async (req, res, next) => {
   try {
@@ -47,6 +48,8 @@ const createEmailOtpHandler = (target) => async (req, res, next) => {
 
 const createWhatsappOtpHandler = (actorType) => async (req, res, next) => {
   try {
+    const target = actorType === "customer" ? "storefront" : "console";
+    assertProviderEnabled("whatsapp_otp", target);
     await verifyTurnstileToken(req.body?.turnstileToken, extractClientIp(req));
     const { phone } = validateWhatsappOtpRequest(req.body);
     const result = await whatsappProvider.sendOtp({

@@ -13,12 +13,8 @@ import { resolveMerchantIdentityService } from "./services/resolveMerchantIdenti
 import { resolveCustomerIdentityService } from "./services/resolveCustomerIdentity.service.js";
 
 export const getEnabledAuthProviders = (req, res) => {
-  return sendResponse(
-    res,
-    200,
-    "Available authentication providers.",
-    listAuthProvidersMeta(),
-  );
+  const target = req.query.target === "storefront" ? "storefront" : "console";
+  return sendResponse(res, 200, "Available authentication providers.", listAuthProvidersMeta(target));
 };
 
 export const startOAuthFlow = async (req, res, next) => {

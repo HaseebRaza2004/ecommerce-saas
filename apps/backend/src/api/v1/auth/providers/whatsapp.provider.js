@@ -8,9 +8,7 @@ import {
 const buildScopeKey = (actorType, phone, merchantId = "console") =>
   `wa:${actorType}:${merchantId}:${phone}`;
 
-/**
- * 🔍 Translate Meta Cloud API Error Codes into Exact, Actionable Messages
- */
+// Translate Meta Cloud API Error Codes into Exact, Actionable Messages
 const formatMetaErrorMessage = (metaError, templateName, templateLang) => {
   const code = metaError?.error?.code;
   const rawMsg =
@@ -35,9 +33,12 @@ const formatMetaErrorMessage = (metaError, templateName, templateLang) => {
 export const whatsappProvider = {
   id: "whatsapp_otp",
   type: "otp",
-  isEnabled: () => true,
+  isEnabled: () => process.env.WHATSAPP_AUTH_ENABLED === "true",
 
   async sendOtp({ phone, actorType, merchantId = "console" }) {
+    if (!this.isEnabled()) {
+      throw new AppError("WhatsApp OTP login is currently disabled.", 403);
+    }
     const scopeKey = buildScopeKey(actorType, phone, merchantId);
     const { otpCode, expiresInSeconds } = await issueOtpService(scopeKey);
 
@@ -132,6 +133,9 @@ export const whatsappProvider = {
   },
 
   async verifyOtp({ phone, actorType, otpCode, merchantId = "console" }) {
+    if (!this.isEnabled()) {
+      throw new AppError("WhatsApp OTP login is currently disabled.", 403);
+    }
     const scopeKey = buildScopeKey(actorType, phone, merchantId);
     await verifyAndBurnOtpService(scopeKey, otpCode);
     return { phone, email: null, name: "Verified User" };

@@ -9,12 +9,17 @@ const GOOGLE_JWKS = createRemoteJWKSet(
 export const googleProvider = {
   id: "google",
   type: "oauth_oidc",
-  isEnabled: () => Boolean(process.env.GOOGLE_CLIENT_ID),
+  isEnabled: () =>
+    process.env.GOOGLE_AUTH_ENABLED === "true" &&
+    Boolean(process.env.GOOGLE_CLIENT_ID) &&
+    Boolean(process.env.GOOGLE_CLIENT_SECRET),
 
-  // Build Google OAuth2 Authorization URL with PKCE and Nonce
   buildAuthUrl({ state, codeChallenge, nonce, callbackUrl }) {
-    if (!process.env.GOOGLE_CLIENT_ID || !process.env.GOOGLE_CLIENT_SECRET) {
-      throw new AppError("Google OAuth is not configured on this server.", 503);
+    if (!this.isEnabled()) {
+      throw new AppError(
+        "Google OAuth is currently disabled on this server.",
+        403,
+      );
     }
     const params = new URLSearchParams({
       client_id: process.env.GOOGLE_CLIENT_ID,
@@ -30,7 +35,6 @@ export const googleProvider = {
     return `https://accounts.google.com/o/oauth2/v2/auth?${params.toString()}`;
   },
 
-  //  Exchange Google OAuth2 Authorization Code for ID Token
   async exchangeCode({ code, codeVerifier, callbackUrl }) {
     const res = await fetch("https://oauth2.googleapis.com/token", {
       method: "POST",
@@ -44,17 +48,24 @@ export const googleProvider = {
         redirect_uri: callbackUrl,
       }),
     });
-    const tokens = await res.json();
+    const tokens = await res.json().catch(() => ({}));
     if (!res.ok || !tokens.id_token) {
-      throw new AppError("Google authentication code exchange failed.", 401);
+      console.error("[Google OAuth Exchange Error]", {
+        status: res.status,
+        error: tokens.error,
+        description: tokens.error_description,
+      });
+      throw new AppError(
+        `Google authentication failed (${tokens.error || "code_exchange_error"}).`,
+        401,
+      );
     }
     return tokens.id_token;
   },
 
-  //  Verify Google ID Token Signature, Claims, and Nonce
   async verifyIdToken(idToken, expectedNonce = null) {
-    if (!process.env.GOOGLE_CLIENT_ID) {
-      throw new AppError("Google authentication is currently disabled.", 503);
+    if (!this.isEnabled()) {
+      throw new AppError("Google authentication is currently disabled.", 403);
     }
     try {
       const { payload } = await jwtVerify(idToken, GOOGLE_JWKS, {

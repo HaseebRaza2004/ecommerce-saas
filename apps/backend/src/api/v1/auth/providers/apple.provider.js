@@ -71,7 +71,7 @@ export const appleProvider = {
     expectedNonce = null,
     firstLoginUserJson = null,
   ) {
-    if (!process.env.APPLE_CLIENT_ID) {
+    if (!this.isEnabled()) {
       throw new AppError("Apple Sign-In is not configured.", 503);
     }
     try {

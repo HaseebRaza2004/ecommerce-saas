@@ -3,7 +3,10 @@ import { eq } from "drizzle-orm";
 import { db, schema } from "../../../../../config/db.client.js";
 import { redisClient } from "../../../../../config/redis.client.js";
 import { AppError } from "../../../../../core/errors/AppError.js";
-import { getAuthProvider } from "../../providers/providerRegistry.js";
+import {
+  getAuthProvider,
+  assertProviderEnabled,
+} from "../../providers/providerRegistry.js";
 
 const { merchants } = schema;
 const base64UrlSha256 = (str) =>
@@ -49,9 +52,12 @@ export const startOAuthBrokerService = async ({
   target = "console",
   domain = null,
 }) => {
-  const provider = getAuthProvider(providerId);
-  if (provider.type !== "oauth_oidc" || !provider.isEnabled()) {
-    throw new AppError(`OAuth provider '${providerId}' is not active.`, 503);
+  const provider = assertProviderEnabled(providerId, target);
+  if (provider.type !== "oauth_oidc") {
+    throw new AppError(
+      `Provider '${providerId}' does not support OAuth redirect flow.`,
+      400,
+    );
   }
 
   const resolved = await resolveVerifiedReturnOrigin({ target, domain });
