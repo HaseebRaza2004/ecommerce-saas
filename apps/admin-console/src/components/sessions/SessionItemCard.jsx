@@ -1,7 +1,7 @@
 "use client";
 
 import { Clock, Globe, Laptop, Smartphone } from "lucide-react";
-import { Badge } from "@/components/ui/Badge";
+import { StatusPill } from "@/components/ui/StatusPill";
 import { ROLE_LABELS } from "@/config/navigation.registry";
 
 function parseDeviceLabel(ua) {
@@ -42,37 +42,42 @@ export function SessionItemCard({ session }) {
   const Icon = isMobile ? Smartphone : Laptop;
 
   return (
-    <div className="flex flex-col gap-3 rounded-xl border border-line bg-surface p-4 sm:flex-row sm:items-center sm:justify-between">
-      <div className="flex min-w-0 items-start gap-3 text-start">
-        <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-brand-soft text-brand">
-          <Icon className="size-5" />
+    <div className="flex flex-col gap-3 px-4 py-3.5 transition-colors hover:bg-surface-subtle/50 sm:flex-row sm:items-center sm:justify-between sm:px-5">
+      <div className="flex min-w-0 items-center gap-3.5 text-start">
+        <div className="flex size-9.5 shrink-0 items-center justify-center rounded-xl bg-surface-subtle text-brand">
+          <Icon className="size-4" />
         </div>
-        <div className="min-w-0 flex-1 space-y-1">
+        <div className="min-w-0 space-y-0.5">
           <div className="flex flex-wrap items-center gap-2">
-            <p className="truncate text-sm font-semibold text-ink">
+            <p className="truncate text-sm font-medium text-ink">
               {parseDeviceLabel(rawDevice)}
             </p>
             {session.is_current_device && (
-              <Badge tone="success">Current Device</Badge>
-            )}
-            {session.role && (
-              <Badge tone="neutral">
-                {ROLE_LABELS[session.role] || session.role}
-              </Badge>
+              <StatusPill tone="success">Current device</StatusPill>
             )}
           </div>
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted">
-            <span className="inline-flex items-center gap-1" dir="ltr">
-              <Globe className="size-3.5 shrink-0" />{" "}
-              {session.ip || "Unknown IP"}
+          <div className="flex flex-wrap items-center gap-x-3.5 gap-y-1 text-xs text-muted">
+            <span
+              className="inline-flex items-center gap-1 tabular-nums"
+              dir="ltr"
+            >
+              <Globe className="size-3 shrink-0" /> {session.ip || "Unknown IP"}
             </span>
-            <span className="inline-flex items-center gap-1">
-              <Clock className="size-3.5 shrink-0" />{" "}
+            <span className="inline-flex items-center gap-1 tabular-nums">
+              <Clock className="size-3 shrink-0" />{" "}
               {formatDateTime(session.lastUsedAt || session.createdAt)}
             </span>
           </div>
         </div>
       </div>
+
+      {session.role && (
+        <div className="shrink-0 self-start sm:self-center">
+          <StatusPill tone="neutral" dot={false}>
+            {ROLE_LABELS[session.role] || session.role}
+          </StatusPill>
+        </div>
+      )}
     </div>
   );
 };

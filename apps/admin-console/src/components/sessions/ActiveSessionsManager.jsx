@@ -9,7 +9,9 @@ import { useLocale } from "@/context/LocaleContext";
 import { useToast } from "@/context/ToastContext";
 import { Button } from "@/components/ui/Button";
 import { Alert } from "@/components/ui/Alert";
+import { Card } from "@/components/ui/Card";
 import { Skeleton } from "@/components/ui/Skeleton";
+import { SegmentedTabs } from "@/components/ui/SegmentedTabs";
 import { ConfirmModal } from "@/components/ui/ConfirmModal";
 import { SessionItemCard } from "@/components/sessions/SessionItemCard";
 
@@ -19,6 +21,7 @@ export function ActiveSessionsManager() {
   const { showToast } = useToast();
   const router = useRouter();
   const [sessions, setSessions] = useState([]);
+  const [filter, setFilter] = useState("all");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [panicOpen, setPanicOpen] = useState(false);
@@ -34,9 +37,8 @@ export function ActiveSessionsManager() {
         setError("");
       })
       .catch((err) => {
-        if (!controller.signal.aborted && err?.name !== "AbortError") {
+        if (!controller.signal.aborted && err?.name !== "AbortError")
           setError(err.message);
-        }
       })
       .finally(() => {
         if (!controller.signal.aborted) setLoading(false);
@@ -77,11 +79,10 @@ export function ActiveSessionsManager() {
     setActionBusy("all");
     try {
       const res = await logoutAll();
-      const count = res?.revokedDevicesCount ?? sessions.length;
       setPanicOpen(false);
       showToast({
         title: "All Devices Revoked",
-        message: `${count} active session(s) killed instantly.`,
+        message: `${res?.revokedDevicesCount ?? sessions.length} session(s) revoked.`,
         tone: "warning",
       });
       router.replace("/login");
@@ -91,18 +92,30 @@ export function ActiveSessionsManager() {
     }
   };
 
+  const visibleSessions =
+    filter === "current"
+      ? sessions.filter((s) => s.is_current_device)
+      : sessions;
+
+  const tabs = [
+    { id: "all", label: "All devices", count: sessions.length },
+    {
+      id: "current",
+      label: "This device",
+      count: sessions.filter((s) => s.is_current_device).length,
+    },
+  ];
+
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="text-xs text-muted">
-          {sessions.length} active session(s) protected by Redis token
-          versioning.
-        </p>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <SegmentedTabs tabs={tabs} activeId={filter} onChange={setFilter} />
         <Button
           variant="secondary"
           size="sm"
           onClick={handleRefresh}
           disabled={loading}
+          className="rounded-full"
         >
           <RefreshCw className={`size-3.5 ${loading ? "animate-spin" : ""}`} />
           <span>{t("refresh")}</span>
@@ -111,39 +124,49 @@ export function ActiveSessionsManager() {
 
       {error && <Alert tone="error" message={error} />}
 
-      {loading ? (
-        <div className="space-y-3">
-          <Skeleton className="h-20 w-full rounded-xl" />
-          <Skeleton className="h-20 w-full rounded-xl" />
-        </div>
-      ) : sessions.length === 0 ? (
-        <Alert tone="info" message="No active sessions returned by server." />
-      ) : (
-        <div className="space-y-2.5">
-          {sessions.map((item) => (
-            <SessionItemCard
-              key={item.sessionId || `${item.ip}-${item.createdAt}`}
-              session={item}
-            />
-          ))}
-        </div>
-      )}
+      <Card padded={false} className="overflow-hidden">
+        {loading ? (
+          <div className="space-y-3 p-5">
+            <Skeleton className="h-14 w-full rounded-xl" />
+            <Skeleton className="h-14 w-full rounded-xl" />
+          </div>
+        ) : visibleSessions.length === 0 ? (
+          <p className="p-8 text-center text-xs text-muted">
+            No matching active sessions found.
+          </p>
+        ) : (
+          <div className="divide-y divide-line/70">
+            {visibleSessions.map((item) => (
+              <SessionItemCard
+                key={item.sessionId || `${item.ip}-${item.createdAt}`}
+                session={item}
+              />
+            ))}
+          </div>
+        )}
 
-      <div className="flex flex-col gap-2.5 border-t border-line pt-4 sm:flex-row sm:items-center sm:justify-between">
-        <Button
-          variant="secondary"
-          size="sm"
-          loading={actionBusy === "current"}
-          onClick={handleLogoutCurrent}
-        >
-          <LogOut className="size-3.5" />
-          <span>{t("logoutThisDevice")}</span>
-        </Button>
-        <Button variant="danger" size="sm" onClick={() => setPanicOpen(true)}>
-          <ShieldAlert className="size-3.5" />
-          <span>{t("panicLogoutAll")}</span>
-        </Button>
-      </div>
+        <div className="flex flex-col gap-2.5 border-t border-line bg-surface-subtle/40 px-4 py-3.5 sm:flex-row sm:items-center sm:justify-between sm:px-5">
+          <Button
+            variant="secondary"
+            size="sm"
+            loading={actionBusy === "current"}
+            onClick={handleLogoutCurrent}
+            className="rounded-full"
+          >
+            <LogOut className="size-3.5" />
+            <span>{t("logoutThisDevice")}</span>
+          </Button>
+          <Button
+            variant="danger"
+            size="sm"
+            onClick={() => setPanicOpen(true)}
+            className="rounded-full"
+          >
+            <ShieldAlert className="size-3.5" />
+            <span>{t("panicLogoutAll")}</span>
+          </Button>
+        </div>
+      </Card>
 
       <ConfirmModal
         open={panicOpen}

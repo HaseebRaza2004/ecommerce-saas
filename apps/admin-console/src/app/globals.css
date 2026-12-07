@@ -4,18 +4,19 @@
 [data-theme="nordic-teal"][data-mode="light"] {
   --canvas: #f4f7f7;
   --surface: #ffffff;
-  --surface-subtle: #eef3f3;
-  --line: #e1e8e8;
-  --sidebar: #0b292e;
+  --surface-subtle: #edf2f2;
+  --line: #dfe7e7;
+  --sidebar: #092227;
   --sidebar-ink: #e6f4f1;
-  --sidebar-muted: #93b5b9;
+  --sidebar-muted: #88aeb3;
   --brand: #0f766e;
-  --brand-hover: #115e59;
+  --brand-hover: #0d5e58;
   --brand-ink: #ffffff;
   --brand-soft: #e6f4f1;
   --accent: #0d9488;
+  --ambient: rgba(15, 118, 110, 0.06);
   --ink: #0f172a;
-  --muted: #475569;
+  --muted: #526173;
   --danger: #dc2626;
   --danger-soft: #fef2f2;
   --warning: #d97706;
@@ -25,43 +26,45 @@
 }
 
 [data-theme="nordic-teal"][data-mode="dark"] {
-  --canvas: #071619;
-  --surface: #0d2226;
-  --surface-subtle: #132d32;
-  --line: #1b383e;
-  --sidebar: #051012;
-  --sidebar-ink: #ccfbf1;
-  --sidebar-muted: #7aa3a8;
+  --canvas: #071316;
+  --surface: #0c1d21;
+  --surface-subtle: #12282d;
+  --line: #1b363c;
+  --sidebar: #050e10;
+  --sidebar-ink: #d7f5ef;
+  --sidebar-muted: #769ca1;
   --brand: #14b8a6;
   --brand-hover: #0d9488;
   --brand-ink: #042f2e;
-  --brand-soft: #13363b;
+  --brand-soft: rgba(20, 184, 166, 0.14);
   --accent: #2dd4bf;
+  --ambient: rgba(20, 184, 166, 0.1);
   --ink: #f1f5f9;
-  --muted: #94a3b8;
+  --muted: #90a4b7;
   --danger: #f87171;
-  --danger-soft: #3b1216;
+  --danger-soft: rgba(248, 113, 113, 0.14);
   --warning: #fbbf24;
-  --warning-soft: #35250a;
+  --warning-soft: rgba(251, 191, 36, 0.14);
   --success: #34d399;
-  --success-soft: #0a2e23;
+  --success-soft: rgba(52, 211, 153, 0.14);
 }
 
 [data-theme="velvet-plum"][data-mode="light"] {
-  --canvas: #f7f6f4;
+  --canvas: #f7f5f3;
   --surface: #ffffff;
-  --surface-subtle: #f1efeb;
-  --line: #eae6e1;
-  --sidebar: #2d1123;
-  --sidebar-ink: #f6ecf2;
-  --sidebar-muted: #b999ad;
+  --surface-subtle: #f0ece8;
+  --line: #e7e1db;
+  --sidebar: #260f1e;
+  --sidebar-ink: #f8eef4;
+  --sidebar-muted: #b898ab;
   --brand: #7e1e5c;
-  --brand-hover: #66174a;
+  --brand-hover: #67174b;
   --brand-ink: #ffffff;
-  --brand-soft: #f6ecf2;
-  --accent: #5b21b6;
+  --brand-soft: #f6eaf2;
+  --accent: #6d28d9;
+  --ambient: rgba(126, 30, 92, 0.06);
   --ink: #1c1917;
-  --muted: #78716c;
+  --muted: #726a65;
   --danger: #dc2626;
   --danger-soft: #fef2f2;
   --warning: #d97706;
@@ -71,43 +74,45 @@
 }
 
 [data-theme="velvet-plum"][data-mode="dark"] {
-  --canvas: #161214;
-  --surface: #201a1d;
-  --surface-subtle: #292125;
-  --line: #33292e;
-  --sidebar: #110b0e;
+  --canvas: #130e11;
+  --surface: #1c1519;
+  --surface-subtle: #261d22;
+  --line: #33272e;
+  --sidebar: #0e090c;
   --sidebar-ink: #f6ecf2;
   --sidebar-muted: #a68c9b;
-  --brand: #c04a95;
-  --brand-hover: #a83b80;
+  --brand: #d158a5;
+  --brand-hover: #bc4590;
   --brand-ink: #ffffff;
-  --brand-soft: #361c2c;
-  --accent: #8b5cf6;
+  --brand-soft: rgba(209, 88, 165, 0.15);
+  --accent: #a78bfa;
+  --ambient: rgba(209, 88, 165, 0.11);
   --ink: #faf8f6;
-  --muted: #a8a29e;
+  --muted: #a89ea4;
   --danger: #f87171;
-  --danger-soft: #3b1216;
+  --danger-soft: rgba(248, 113, 113, 0.14);
   --warning: #fbbf24;
-  --warning-soft: #35250a;
+  --warning-soft: rgba(251, 191, 36, 0.14);
   --success: #34d399;
-  --success-soft: #0a2e23;
+  --success-soft: rgba(52, 211, 153, 0.14);
 }
 
 [data-theme="titanium-mint"][data-mode="light"] {
   --canvas: #f6f7f9;
   --surface: #ffffff;
-  --surface-subtle: #eef0f4;
-  --line: #e5e7eb;
+  --surface-subtle: #edeff3;
+  --line: #e4e7ec;
   --sidebar: #111317;
   --sidebar-ink: #f3f4f6;
-  --sidebar-muted: #9ca3af;
+  --sidebar-muted: #98a2b3;
   --brand: #18181b;
   --brand-hover: #27272a;
   --brand-ink: #ffffff;
   --brand-soft: #e6f7f4;
   --accent: #00a88f;
-  --ink: #111827;
-  --muted: #6b7280;
+  --ambient: rgba(0, 168, 143, 0.05);
+  --ink: #101828;
+  --muted: #667085;
   --danger: #dc2626;
   --danger-soft: #fef2f2;
   --warning: #d97706;
@@ -117,26 +122,27 @@
 }
 
 [data-theme="titanium-mint"][data-mode="dark"] {
-  --canvas: #0b0c0e;
-  --surface: #14161a;
-  --surface-subtle: #1c1f25;
-  --line: #262930;
-  --sidebar: #08090b;
+  --canvas: #090a0d;
+  --surface: #121419;
+  --surface-subtle: #1a1d24;
+  --line: #252932;
+  --sidebar: #060709;
   --sidebar-ink: #f3f4f6;
-  --sidebar-muted: #9ca3af;
+  --sidebar-muted: #98a2b3;
   --brand: #f4f4f5;
   --brand-hover: #e4e4e7;
   --brand-ink: #18181b;
-  --brand-soft: #0f2d29;
+  --brand-soft: rgba(0, 196, 167, 0.14);
   --accent: #00c4a7;
+  --ambient: rgba(0, 196, 167, 0.09);
   --ink: #f9fafb;
-  --muted: #9ca3af;
+  --muted: #98a2b3;
   --danger: #f87171;
-  --danger-soft: #3b1216;
+  --danger-soft: rgba(248, 113, 113, 0.14);
   --warning: #fbbf24;
-  --warning-soft: #35250a;
+  --warning-soft: rgba(251, 191, 36, 0.14);
   --success: #00c4a7;
-  --success-soft: #0f2d29;
+  --success-soft: rgba(0, 196, 167, 0.14);
 }
 
 @theme inline {
@@ -168,7 +174,7 @@
 @keyframes fadeIn {
   from {
     opacity: 0;
-    translate: 0 6px;
+    translate: 0 5px;
   }
   to {
     opacity: 1;
@@ -179,7 +185,7 @@
 @keyframes drawerInEnd {
   from {
     opacity: 0;
-    translate: 24px 0;
+    translate: 20px 0;
   }
   to {
     opacity: 1;
@@ -190,7 +196,7 @@
 @keyframes drawerInRtl {
   from {
     opacity: 0;
-    translate: -24px 0;
+    translate: -20px 0;
   }
   to {
     opacity: 1;
@@ -201,16 +207,22 @@
 .animate-fade-in {
   animation: fadeIn 180ms cubic-bezier(0.16, 1, 0.3, 1);
 }
-
 .animate-drawer-in {
   animation: drawerInEnd 220ms cubic-bezier(0.16, 1, 0.3, 1);
 }
-
 [dir="rtl"] .animate-drawer-in {
   animation: drawerInRtl 220ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-/* Responsive Device Typography Scale (sm / md / lg / xl) */
+.console-canvas {
+  background-color: var(--canvas);
+  background-image: radial-gradient(
+    64rem 28rem at 50% -10%,
+    var(--ambient),
+    transparent 72%
+  );
+}
+
 html {
   font-size: 14px;
 }
@@ -239,26 +251,21 @@ body {
     color 180ms ease;
 }
 
-/* Theme-matched slim scrollbars */
 * {
   scrollbar-width: thin;
   scrollbar-color: var(--line) transparent;
 }
-
 *::-webkit-scrollbar {
   width: 6px;
   height: 6px;
 }
-
 *::-webkit-scrollbar-track {
   background: transparent;
 }
-
 *::-webkit-scrollbar-thumb {
   background-color: var(--line);
   border-radius: 9999px;
 }
-
 *::-webkit-scrollbar-thumb:hover {
   background-color: var(--brand);
 }

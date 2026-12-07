@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Sidebar } from "@/components/layout/Sidebar";
 import { Topbar } from "@/components/layout/Topbar";
 import { CommandSearchModal } from "@/components/layout/CommandSearchModal";
+import { MobileBottomNav } from "@/components/layout/MobileBottomNav";
 
 export function DashboardShell({ children }) {
   const [collapsed, setCollapsed] = useState(false);
@@ -15,7 +16,7 @@ export function DashboardShell({ children }) {
   };
 
   return (
-    <div className="flex min-h-screen w-full bg-canvas">
+    <div className="console-canvas flex min-h-screen w-full">
       <Sidebar
         collapsed={collapsed}
         onToggleCollapse={() => setCollapsed((prev) => !prev)}
@@ -28,11 +29,15 @@ export function DashboardShell({ children }) {
           onOpenMobileNav={() => setMobileOpen(true)}
           onOpenSearch={() => setSearchOpen(true)}
         />
-        <main className="mx-auto w-full max-w-7xl flex-1 p-4 sm:p-6">
+        <main className="mx-auto w-full max-w-7xl flex-1 p-4 pb-20 sm:p-6 md:pb-8">
           {children}
         </main>
       </div>
 
+      <MobileBottomNav
+        onOpenSearch={() => setSearchOpen(true)}
+        onOpenMenu={() => setMobileOpen(true)}
+      />
       <CommandSearchModal open={searchOpen} onClose={handleSearchState} />
     </div>
   );

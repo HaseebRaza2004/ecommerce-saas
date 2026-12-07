@@ -21,6 +21,7 @@ import { useAuth } from "@/context/AuthContext";
 import { useLocale } from "@/context/LocaleContext";
 import { useToast } from "@/context/ToastContext";
 import { Button } from "@/components/ui/Button";
+import { ThemeLocaleControls } from "@/components/ui/ThemeLocaleControls";
 
 const ICONS = {
   LayoutDashboard,
@@ -63,18 +64,20 @@ export function SidebarContent({
 
   return (
     <div className="flex h-full flex-col bg-sidebar text-sidebar-ink">
-      <div className="flex h-15 shrink-0 items-center justify-between border-b border-white/10 px-4">
+      <div className="flex h-15 shrink-0 items-center justify-between border-b border-white/8 px-4">
         <Link
           href="/dashboard"
           onClick={isMobile ? onCloseMobile : undefined}
           className="flex min-w-0 items-center gap-2.5"
         >
-          <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-brand text-sm font-bold text-brand-ink">
+          <span className="flex size-8 shrink-0 items-center justify-center rounded-xl bg-brand text-sm font-bold text-brand-ink shadow-xs">
             C
           </span>
           {!isCompact && (
             <div className="min-w-0 text-start">
-              <p className="truncate text-sm font-bold">{BRAND_CONFIG.name}</p>
+              <p className="truncate text-sm font-semibold tracking-tight">
+                {BRAND_CONFIG.name}
+              </p>
               <p className="truncate text-[11px] text-sidebar-muted">
                 {storeLabel}
               </p>
@@ -109,19 +112,19 @@ export function SidebarContent({
         {groups.map((group) => (
           <div key={group.id} className="space-y-1">
             {!isCompact && (
-              <p className="px-2.5 pb-1 text-start text-[10px] font-semibold tracking-wider uppercase text-sidebar-muted">
+              <p className="px-2.5 pb-1 text-start text-[10px] font-semibold tracking-[0.08em] uppercase text-sidebar-muted/75">
                 {group.label}
               </p>
             )}
             {group.items.map((item) => {
               const Icon = ICONS[item.icon] || LayoutDashboard;
               const active = pathname === item.href;
-              const cls = `group flex items-center gap-3 rounded-xl px-2.5 py-2 text-xs font-medium transition-colors ${
+              const cls = `group flex items-center gap-2.5 rounded-xl border px-2.5 py-2 text-xs font-medium transition-all ${
                 active
-                  ? "bg-brand text-brand-ink shadow-xs"
+                  ? "border-white/12 bg-white/12 text-white shadow-2xs"
                   : item.ready
-                    ? "text-sidebar-ink/85 hover:bg-white/8 hover:text-white"
-                    : "cursor-not-allowed text-sidebar-muted/55"
+                    ? "border-transparent text-sidebar-ink/80 hover:bg-white/6 hover:text-white"
+                    : "cursor-not-allowed border-transparent text-sidebar-muted/50"
               }`;
 
               return item.ready ? (
@@ -132,7 +135,9 @@ export function SidebarContent({
                   title={isCompact ? item.label : undefined}
                   className={cls}
                 >
-                  <Icon className="size-4 shrink-0" />
+                  <Icon
+                    className={`size-4 shrink-0 ${active ? "text-accent" : ""}`}
+                  />
                   {!isCompact && <span className="truncate">{item.label}</span>}
                 </Link>
               ) : (
@@ -149,7 +154,7 @@ export function SidebarContent({
                       <span className="flex-1 truncate text-start">
                         {item.label}
                       </span>
-                      <span className="rounded bg-white/8 px-1.5 py-0.5 text-[10px]">
+                      <span className="rounded-full bg-white/8 px-2 py-0.5 text-[10px]">
                         {item.stepTag}
                       </span>
                     </>
@@ -161,19 +166,21 @@ export function SidebarContent({
         ))}
       </nav>
 
-      <div className="shrink-0 border-t border-white/10 p-3">
+      <div className="shrink-0 space-y-2.5 border-t border-white/8 p-3">
+        {isMobile && (
+          <div className="sm:hidden">
+            <ThemeLocaleControls compact />
+          </div>
+        )}
         <div
-          className={`flex items-center gap-2.5 rounded-xl bg-white/6 p-2 ${isCompact ? "flex-col justify-center" : ""}`}
+          className={`flex items-center gap-2.5 rounded-xl border border-white/8 bg-white/5 p-2 ${isCompact ? "flex-col justify-center" : ""}`}
         >
-          <div className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-brand/30 text-xs font-bold text-white">
+          <div className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-brand/30 text-xs font-semibold text-white">
             {initials}
           </div>
           {!isCompact && (
             <div className="min-w-0 flex-1 text-start">
-              <p
-                className="truncate text-xs font-semibold text-white"
-                dir="ltr"
-              >
+              <p className="truncate text-xs font-medium text-white" dir="ltr">
                 {emailLabel}
               </p>
               <p className="truncate text-[11px] text-accent">

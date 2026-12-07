@@ -1,77 +1,116 @@
 "use client";
 
-import Link from "next/link";
-import { ArrowUpRight, Globe, ShieldCheck, Store } from "lucide-react";
+import { useEffect, useState } from "react";
+import { RefreshCw } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 import { useLocale } from "@/context/LocaleContext";
-import { ROLE_LABELS } from "@/config/navigation.registry";
-import { Card } from "@/components/ui/Card";
-import { Badge } from "@/components/ui/Badge";
+import { analyticsService } from "@/services/analytics.service";
+import { PageHeader } from "@/components/ui/PageHeader";
 import { Button } from "@/components/ui/Button";
+import { Alert } from "@/components/ui/Alert";
+import { DashboardKpiGrid } from "@/components/dashboard/DashboardKpiGrid";
+import { OrderPipelineCard } from "@/components/dashboard/OrderPipelineCard";
+import { WorkspaceIdentityCard } from "@/components/dashboard/WorkspaceIdentityCard";
+
+const ANALYTICS_ROLES = new Set([
+  "saas_super_admin",
+  "super_merchant",
+  "store_manager",
+]);
 
 export function DashboardOverview() {
   const { user, role } = useAuth();
   const { t } = useLocale();
+  const canViewStats = ANALYTICS_ROLES.has(role || "super_merchant");
+
+  const [stats, setStats] = useState(null);
+  const [loading, setLoading] = useState(canViewStats);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    if (!canViewStats) return undefined;
+    const controller = new AbortController();
+    analyticsService
+      .getDashboard(controller.signal)
+      .then((data) => {
+        if (!controller.signal.aborted) {
+          setStats(data);
+          setError("");
+        }
+      })
+      .catch((err) => {
+        if (
+          !controller.signal.aborted &&
+          err?.name !== "AbortError" &&
+          err?.status !== 403
+        ) {
+          setError(err.message);
+        }
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) setLoading(false);
+      });
+    return () => controller.abort();
+  }, [canViewStats]);
+
+  const handleRefresh = async () => {
+    if (!canViewStats) return;
+    setLoading(true);
+    setError("");
+    try {
+      setStats(await analyticsService.getDashboard());
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setLoading(false);
+    }
+  };
 
   const storeName = user?.storeName || user?.store_name || "Merchant Workspace";
-  const domainUrl = user?.domainUrl || user?.domain_url || t("notConfigured");
-  const dbRegion = user?.dbRegion || user?.db_region || "asia-east";
-  const kycStatus = user?.kycStatus || user?.kyc_status || "pending";
+  const todayLabel = new Date().toLocaleDateString(undefined, {
+    weekday: "long",
+    month: "short",
+    day: "numeric",
+  });
 
   return (
-    <div className="animate-fade-in space-y-6 text-start">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h1 className="text-xl font-bold tracking-tight text-ink sm:text-2xl">
-            {storeName}
-          </h1>
-          <p className="mt-1 text-xs text-muted">{t("workspaceSub")}</p>
-        </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <Badge tone="brand">{ROLE_LABELS[role] || "Store Owner"}</Badge>
-          <Badge tone={kycStatus === "verified" ? "success" : "warning"}>
-            KYC: {kycStatus}
-          </Badge>
-        </div>
-      </div>
-
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-        <Card className="space-y-2">
-          <div className="flex items-center justify-between text-muted">
-            <span className="text-xs font-medium">{t("domainLabel")}</span>
-            <Globe className="size-4 text-brand" />
-          </div>
-          <p className="truncate text-base font-semibold text-ink" dir="ltr">
-            {domainUrl}
-          </p>
-          <p className="text-xs text-muted">Region: {dbRegion}</p>
-        </Card>
-
-        <Card className="space-y-2">
-          <div className="flex items-center justify-between text-muted">
-            <span className="text-xs font-medium">{t("accountStatus")}</span>
-            <Store className="size-4 text-brand" />
-          </div>
-          <p className="text-base font-semibold capitalize text-ink">
-            {user?.status || "active"}
-          </p>
-          <p className="truncate text-xs text-muted" dir="ltr">
-            {user?.email}
-          </p>
-        </Card>
-
-        <Card className="flex flex-col justify-between gap-3">
-          <div className="flex items-center justify-between text-muted">
-            <span className="text-xs font-medium">{t("sessionSecurity")}</span>
-            <ShieldCheck className="size-4 text-success" />
-          </div>
-          <Link href="/security/sessions">
-            <Button variant="soft" size="sm" fullWidth>
-              <span>{t("manageDevices")}</span>
-              <ArrowUpRight className="size-3.5 rtl:-scale-x-100" />
+    <div className="animate-fade-in space-y-6">
+      <PageHeader
+        title={`Good day, ${storeName}`}
+        subtitle={`${todayLabel} · ${t("workspaceSub")}`}
+        actions={
+          canViewStats && (
+            <Button
+              variant="secondary"
+              size="sm"
+              onClick={handleRefresh}
+              disabled={loading}
+              className="rounded-full"
+            >
+              <RefreshCw
+                className={`size-3.5 ${loading ? "animate-spin" : ""}`}
+              />
+              <span>{t("refresh")}</span>
             </Button>
-          </Link>
-        </Card>
+          )
+        }
+      />
+
+      {error && <Alert tone="error" message={error} />}
+
+      {canViewStats && <DashboardKpiGrid stats={stats} loading={loading} />}
+
+      <div
+        className={`grid grid-cols-1 gap-5 ${canViewStats ? "lg:grid-cols-5" : ""}`}
+      >
+        {canViewStats && (
+          <div className="lg:col-span-3">
+            <OrderPipelineCard stats={stats} loading={loading} />
+          </div>
+        )}
+        <div className={canViewStats ? "lg:col-span-2" : "max-w-xl"}>
+          <WorkspaceIdentityCard user={user} role={role} t={t} />
+        </div>
       </div>
     </div>
   );

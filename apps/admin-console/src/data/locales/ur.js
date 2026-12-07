@@ -83,7 +83,8 @@ export const ur = Object.freeze({
   newPassword: "نیا پاس ورڈ",
   confirmReset: "پاس ورڈ تبدیل کریں",
   passwordUpdated: "پاس ورڈ تبدیل ہو گیا",
-  passwordUpdatedSub: "تمام فعال سیشنز لاگ آؤٹ کر دیے گئے ہیں۔ نئے پاس ورڈ سے سائن ان کریں۔",
+  passwordUpdatedSub:
+    "تمام فعال سیشنز لاگ آؤٹ کر دیے گئے ہیں۔ نئے پاس ورڈ سے سائن ان کریں۔",
   resendOtp: "دوبارہ بھیجیں",
   continueVerifyEmail: "جاری رکھیں اور ای میل تصدیق کریں",
   verifyEmailTitle: "اپنا ای میل تصدیق کریں",
@@ -91,11 +92,14 @@ export const ur = Object.freeze({
   verifyCreateStore: "تصدیق کریں اور اسٹور بنائیں",
   editStoreDetails: "اسٹور کی تفصیلات تبدیل کریں",
   chooseStoreTitle: "اسٹور منتخب کریں",
-  chooseStoreSub: "آپ کا اکاؤنٹ ایک سے زیادہ اسٹورز سے منسلک ہے۔ جاری رکھنے کے لیے ایک منتخب کریں۔",
+  chooseStoreSub:
+    "آپ کا اکاؤنٹ ایک سے زیادہ اسٹورز سے منسلک ہے۔ جاری رکھنے کے لیے ایک منتخب کریں۔",
   oauthCompleting: "محفوظ سائن ان مکمل ہو رہا ہے...",
   oauthSub: "عارضی OAuth کوڈ کو HttpOnly سیشن کوکیز میں تبدیل کیا جا رہا ہے۔",
   oauthFailedTitle: "سائن ان مکمل نہیں ہو سکا",
   oauthMissingCode: "پرووائیڈر کی طرف سے کوڈ موصول نہیں ہوا۔",
   backToSignIn: "سائن ان پر واپس جائیں",
   searchTrigger: "کنسول تلاش کریں...",
+  quickAction: "سريع",
+  quickJump: "إجراءات سريعة",
 });

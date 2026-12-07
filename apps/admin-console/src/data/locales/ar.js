@@ -84,7 +84,8 @@ export const ar = Object.freeze({
   newPassword: "كلمة المرور الجديدة",
   confirmReset: "تأكيد كلمة المرور",
   passwordUpdated: "تم تحديث كلمة المرور",
-  passwordUpdatedSub: "تم إنهاء جميع الجلسات النشطة. سجّل الدخول بكلمة المرور الجديدة.",
+  passwordUpdatedSub:
+    "تم إنهاء جميع الجلسات النشطة. سجّل الدخول بكلمة المرور الجديدة.",
   resendOtp: "إعادة الإرسال",
   continueVerifyEmail: "متابعة وتأكيد البريد",
   verifyEmailTitle: "تحقق من بريدك الإلكتروني",
@@ -99,4 +100,6 @@ export const ar = Object.freeze({
   oauthMissingCode: "رمز التفويض مفقود من المزود.",
   backToSignIn: "العودة لتسجيل الدخول",
   searchTrigger: "بحث في اللوحة...",
+  quickAction: "فوری",
+  quickJump: "فوری رسائی",
 });

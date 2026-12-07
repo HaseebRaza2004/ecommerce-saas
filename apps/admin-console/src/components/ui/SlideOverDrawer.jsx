@@ -40,7 +40,7 @@ export function SlideOverDrawer({
         onClick={onClose}
         className="fixed inset-0 bg-black/40 backdrop-blur-[2px]"
       />
-      <aside className="animate-drawer-in relative z-10 flex h-full w-full max-w-xl flex-col overflow-hidden rounded-2xl border border-line bg-surface shadow-2xl lg:w-[40vw] lg:min-w-[420px]">
+      <aside className="animate-drawer-in relative z-10 flex h-full w-full max-w-xl flex-col overflow-hidden rounded-2xl border border-line bg-surface shadow-2xl lg:w-[40vw] lg:min-w-105">
         <header className="flex items-start justify-between gap-3 border-b border-line px-5 py-4 text-start">
           <div className="min-w-0">
             <h2 className="truncate text-base font-semibold text-ink">

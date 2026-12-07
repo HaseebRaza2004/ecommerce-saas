@@ -87,7 +87,8 @@ export const en = Object.freeze({
   newPassword: "New Password",
   confirmReset: "Reset password",
   passwordUpdated: "Password updated",
-  passwordUpdatedSub: "All active sessions were signed out. Sign in with your new password.",
+  passwordUpdatedSub:
+    "All active sessions were signed out. Sign in with your new password.",
   resendOtp: "Resend",
   continueVerifyEmail: "Continue & verify email",
   verifyEmailTitle: "Verify your email",
@@ -95,11 +96,14 @@ export const en = Object.freeze({
   verifyCreateStore: "Verify & create store",
   editStoreDetails: "Edit store details",
   chooseStoreTitle: "Select a store workspace",
-  chooseStoreSub: "Your account has access to multiple stores. Choose one to continue.",
+  chooseStoreSub:
+    "Your account has access to multiple stores. Choose one to continue.",
   oauthCompleting: "Completing secure sign-in...",
   oauthSub: "Exchanging one-time OAuth token for HttpOnly session cookies.",
   oauthFailedTitle: "Sign-in could not be completed",
   oauthMissingCode: "Missing authorization code from provider.",
   backToSignIn: "Back to Sign in",
   searchTrigger: "Search console...",
+  quickAction: "Quick",
+  quickJump: "Quick Actions",
 });
