@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { LayoutDashboard, Plus, ShieldCheck, Store } from "lucide-react";
+import { Plus, Settings, Store, Users } from "lucide-react";
 import { useLocale } from "@/context/LocaleContext";
 import { Button } from "@/components/ui/Button";
 
@@ -31,22 +31,22 @@ export function QuickCreateMenu() {
 
   const actions = [
     {
-      label: "Customize Storefront",
-      meta: "Colors, banners & legal policies",
+      label: t("navStorefront"),
+      meta: t("sfSub"),
       href: "/storefront",
       icon: Store,
     },
     {
-      label: t("dashboard"),
-      meta: t("workspaceSub"),
-      href: "/dashboard",
-      icon: LayoutDashboard,
+      label: t("staffAddBtn"),
+      meta: t("staffSub"),
+      href: "/staff",
+      icon: Users,
     },
     {
-      label: t("activeDevices"),
-      meta: t("sessionsTitle"),
-      href: "/security/sessions",
-      icon: ShieldCheck,
+      label: t("navSettings"),
+      meta: t("settingsSub"),
+      href: "/settings",
+      icon: Settings,
     },
   ];
 
@@ -63,7 +63,7 @@ export function QuickCreateMenu() {
       </Button>
 
       {open && (
-        <div className="animate-fade-in absolute inset-e-0 top-full z-50 mt-2 w-64 rounded-2xl border border-line bg-surface p-1.5 text-start shadow-xl">
+        <div className="animate-fade-in absolute inset-e-0 top-full z-50 mt-2 w-68 rounded-2xl border border-line bg-surface p-1.5 text-start shadow-xl">
           <p className="px-2.5 py-1.5 text-[10px] font-semibold tracking-wider uppercase text-muted">
             {t("quickJump")}
           </p>

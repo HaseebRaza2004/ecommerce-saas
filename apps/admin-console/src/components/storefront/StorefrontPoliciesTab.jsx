@@ -1,78 +1,71 @@
 "use client";
 
 import { Plus, Trash2 } from "lucide-react";
+import { useLocale } from "@/context/LocaleContext";
 import { Card } from "@/components/ui/Card";
 import { Input } from "@/components/ui/Input";
 import { Textarea } from "@/components/ui/Textarea";
 import { Button } from "@/components/ui/Button";
 
 export function StorefrontPoliciesTab({ value, onPatch }) {
+  const { t } = useLocale();
   const addFaq = () =>
     onPatch({ faqs: [...value.faqs, { question: "", answer: "" }] });
-  const updateFaq = (idx, key, val) => {
-    const next = value.faqs.map((item, i) =>
-      i === idx ? { ...item, [key]: val } : item,
-    );
-    onPatch({ faqs: next });
-  };
+  const updateFaq = (idx, key, val) =>
+    onPatch({
+      faqs: value.faqs.map((item, i) =>
+        i === idx ? { ...item, [key]: val } : item,
+      ),
+    });
   const removeFaq = (idx) =>
     onPatch({ faqs: value.faqs.filter((_, i) => i !== idx) });
 
   return (
     <div className="space-y-4">
-      <Card className="space-y-3.5">
-        <h2 className="text-start text-sm font-semibold text-ink">
-          Legal Compliance Pages
-        </h2>
+      <Card className="space-y-3.5 text-start">
+        <h2 className="text-sm font-semibold text-ink">{t("sfLegalCard")}</h2>
         <Textarea
-          label="Privacy Policy"
+          label={t("sfPrivacy")}
           rows={3}
           value={value.privacyPolicy}
           onChange={(e) => onPatch({ privacyPolicy: e.target.value })}
-          placeholder="Describe how customer data is protected..."
         />
         <Textarea
-          label="Terms of Service"
+          label={t("sfTerms")}
           rows={3}
           value={value.termsOfService}
           onChange={(e) => onPatch({ termsOfService: e.target.value })}
-          placeholder="Outline store ordering terms..."
         />
         <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
           <Textarea
-            label="Refund Policy"
+            label={t("sfRefund")}
             rows={3}
             value={value.refundPolicy}
             onChange={(e) => onPatch({ refundPolicy: e.target.value })}
-            placeholder="Return window & refund rules..."
           />
           <Textarea
-            label="Shipping Policy"
+            label={t("sfShipping")}
             rows={3}
             value={value.shippingPolicy}
             onChange={(e) => onPatch({ shippingPolicy: e.target.value })}
-            placeholder="Dispatch & delivery timelines..."
           />
         </div>
       </Card>
 
-      <Card className="space-y-3.5">
+      <Card className="space-y-3.5 text-start">
         <div className="flex items-center justify-between gap-2">
-          <h2 className="text-sm font-semibold text-ink">Store FAQs</h2>
+          <h2 className="text-sm font-semibold text-ink">{t("sfFaqsCard")}</h2>
           <Button
             variant="soft"
             size="xs"
             onClick={addFaq}
             className="rounded-full"
           >
-            <Plus className="size-3.5" /> Add FAQ
+            <Plus className="size-3.5" /> {t("sfAddFaq")}
           </Button>
         </div>
         {value.faqs.length === 0 ? (
-          <p className="text-start text-xs text-muted">
-            No FAQs added yet. Click &quot;Add FAQ&quot; to create your first
-            question.
-          </p>
+          <p className="text-xs text-muted">{t("sfNoFaqs")}</p>
         ) : (
           <div className="space-y-3">
             {value.faqs.map((faq, idx) => (
@@ -82,7 +75,8 @@ export function StorefrontPoliciesTab({ value, onPatch }) {
               >
                 <div className="flex items-center justify-between gap-2">
                   <span className="text-[11px] font-semibold text-muted">
-                    Question #{idx + 1}
+                    {t("sfQuestionNum")}
+                    {idx + 1}
                   </span>
                   <Button
                     variant="plain"
@@ -95,13 +89,11 @@ export function StorefrontPoliciesTab({ value, onPatch }) {
                   </Button>
                 </div>
                 <Input
-                  placeholder="e.g., How long does delivery take?"
                   value={faq.question}
                   onChange={(e) => updateFaq(idx, "question", e.target.value)}
                 />
                 <Textarea
                   rows={2}
-                  placeholder="Write a clear answer..."
                   value={faq.answer}
                   onChange={(e) => updateFaq(idx, "answer", e.target.value)}
                 />
@@ -111,44 +103,37 @@ export function StorefrontPoliciesTab({ value, onPatch }) {
         )}
       </Card>
 
-      <Card className="space-y-3.5">
-        <h2 className="text-start text-sm font-semibold text-ink">
-          Support Contact & Social Links
-        </h2>
+      <Card className="space-y-3.5 text-start">
+        <h2 className="text-sm font-semibold text-ink">{t("sfContactCard")}</h2>
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <Input
-            label="Support Email"
+            label={t("sfSupportEmail")}
             forceLtr
             value={value.email}
             onChange={(e) => onPatch({ email: e.target.value })}
-            placeholder="support@store.pk"
           />
           <Input
-            label="Phone"
+            label={t("sfPhone")}
             forceLtr
             value={value.phone}
             onChange={(e) => onPatch({ phone: e.target.value })}
-            placeholder="+923001234567"
           />
           <Input
-            label="WhatsApp"
+            label={t("whatsapp")}
             forceLtr
             value={value.whatsapp}
             onChange={(e) => onPatch({ whatsapp: e.target.value })}
-            placeholder="+923001234567"
           />
           <Input
-            label="Working Hours"
+            label={t("sfWorkingHours")}
             value={value.workingHours}
             onChange={(e) => onPatch({ workingHours: e.target.value })}
-            placeholder="Mon–Sat: 9AM – 9PM"
           />
         </div>
         <Input
-          label="Store Address"
+          label={t("sfAddress")}
           value={value.address}
           onChange={(e) => onPatch({ address: e.target.value })}
-          placeholder="Karachi, Pakistan"
         />
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <Input
@@ -156,14 +141,12 @@ export function StorefrontPoliciesTab({ value, onPatch }) {
             forceLtr
             value={value.instagram}
             onChange={(e) => onPatch({ instagram: e.target.value })}
-            placeholder="https://instagram.com/..."
           />
           <Input
             label="Facebook URL"
             forceLtr
             value={value.facebook}
             onChange={(e) => onPatch({ facebook: e.target.value })}
-            placeholder="https://facebook.com/..."
           />
         </div>
       </Card>

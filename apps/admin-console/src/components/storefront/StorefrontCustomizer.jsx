@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { Save } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
+import { useLocale } from "@/context/LocaleContext";
 import { useToast } from "@/context/ToastContext";
 import { storefrontService } from "@/services/storefront.service";
 import {
@@ -20,14 +21,9 @@ import { StorefrontLayoutTab } from "@/components/storefront/StorefrontLayoutTab
 import { StorefrontPoliciesTab } from "@/components/storefront/StorefrontPoliciesTab";
 import { StorefrontLivePreview } from "@/components/storefront/StorefrontLivePreview";
 
-const TABS = [
-  { id: "brand", label: "Brand & Theme" },
-  { id: "layout", label: "Layout & Locale" },
-  { id: "policies", label: "Policies & Contact" },
-];
-
 export function StorefrontCustomizer() {
   const { user } = useAuth();
+  const { t } = useLocale();
   const { showToast } = useToast();
   const domain = user?.domainUrl || user?.domain_url || "";
   const storeName = user?.storeName || user?.store_name || "";
@@ -74,15 +70,15 @@ export function StorefrontCustomizer() {
           buildPoliciesPayload(policiesState),
         );
         showToast({
-          title: "Policies Saved",
-          message: "Legal pages, FAQs, and contact details updated.",
+          title: t("sfSavePolicies"),
+          message: t("sfSub"),
           tone: "success",
         });
       } else {
         await storefrontService.updateTheme(buildThemePayload(themeState));
         showToast({
-          title: "Storefront Updated",
-          message: "Theme and layout published to tenant cache.",
+          title: t("sfPublishTheme"),
+          message: t("sfSub"),
           tone: "success",
         });
       }
@@ -93,11 +89,17 @@ export function StorefrontCustomizer() {
     }
   };
 
+  const tabs = [
+    { id: "brand", label: t("sfTabBrand") },
+    { id: "layout", label: t("sfTabLayout") },
+    { id: "policies", label: t("sfTabPolicies") },
+  ];
+
   return (
     <div className="animate-fade-in space-y-6">
       <PageHeader
-        title="Storefront & Policies"
-        subtitle="Customize your public store appearance, hero banners, localization, and legal hub."
+        title={t("sfTitle")}
+        subtitle={t("sfSub")}
         actions={
           <Button
             variant="primary"
@@ -109,13 +111,13 @@ export function StorefrontCustomizer() {
           >
             <Save className="size-3.5" />
             <span>
-              {tab === "policies" ? "Save Policies" : "Publish Theme"}
+              {tab === "policies" ? t("sfSavePolicies") : t("sfPublishTheme")}
             </span>
           </Button>
         }
       />
 
-      <SegmentedTabs tabs={TABS} activeId={tab} onChange={setTab} />
+      <SegmentedTabs tabs={tabs} activeId={tab} onChange={setTab} />
       {error && <Alert tone="error" message={error} />}
 
       {loading ? (

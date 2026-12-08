@@ -2,12 +2,19 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ChevronRight, Menu, Search, ShieldCheck } from "lucide-react";
+import { ChevronRight, Menu, Search, Settings } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 import { useLocale } from "@/context/LocaleContext";
-import { ThemeLocaleControls } from "@/components/ui/ThemeLocaleControls";
 import { QuickCreateMenu } from "@/components/layout/QuickCreateMenu";
 import { Button } from "@/components/ui/Button";
+
+function resolvePageKey(pathname) {
+  if (pathname.startsWith("/storefront")) return "navStorefront";
+  if (pathname.startsWith("/staff")) return "navStaff";
+  if (pathname.startsWith("/settings")) return "navSettings";
+  if (pathname.startsWith("/security/sessions")) return "navDevices";
+  return "navDashboard";
+}
 
 export function Topbar({ onOpenMobileNav, onOpenSearch }) {
   const pathname = usePathname();
@@ -15,22 +22,18 @@ export function Topbar({ onOpenMobileNav, onOpenSearch }) {
   const { t } = useLocale();
 
   const storeName = user?.storeName || user?.store_name || "Commercia";
-  const pageTitle = pathname.startsWith("/security/sessions")
-    ? t("activeDevices")
-    : pathname.startsWith("/storefront")
-      ? "Storefront"
-      : t("dashboard");
+  const pageTitle = t(resolvePageKey(pathname));
 
   return (
     <div className="sticky top-0 z-30 px-3 pt-3 sm:px-5">
-      <header className="flex h-14 items-center justify-between gap-2 rounded-2xl border border-line bg-surface/90 px-2.5 shadow-xs backdrop-blur-xl sm:h-15 sm:gap-3 sm:rounded-full sm:px-4">
+      <header className="flex h-14 items-center justify-between gap-2 rounded-2xl border border-line bg-surface/92 px-2.5 shadow-card backdrop-blur-xl sm:h-15 sm:gap-4 sm:rounded-full sm:px-4">
         <div className="flex min-w-0 items-center gap-2">
           <div className="shrink-0 md:hidden">
             <Button
               variant="secondary"
               size="icon"
               onClick={onOpenMobileNav}
-              aria-label="Open menu"
+              aria-label={t("menuLabel")}
               className="size-9 rounded-full"
             >
               <Menu className="size-4" />
@@ -50,7 +53,7 @@ export function Topbar({ onOpenMobileNav, onOpenSearch }) {
             aria-label="Breadcrumb"
             className="hidden items-center gap-1.5 ps-1 text-xs md:flex"
           >
-            <span className="max-w-32 truncate font-medium text-muted">
+            <span className="max-w-36 truncate font-medium text-muted">
               {storeName}
             </span>
             <ChevronRight className="size-3.5 shrink-0 text-muted/60 rtl:rotate-180" />
@@ -58,14 +61,14 @@ export function Topbar({ onOpenMobileNav, onOpenSearch }) {
           </nav>
         </div>
 
-        <div className="hidden flex-1 justify-center px-2 lg:flex">
+        <div className="hidden flex-1 justify-center px-2 md:flex">
           <Button
             variant="secondary"
             size="auto"
             align="between"
             onClick={onOpenSearch}
             aria-label={t("searchTrigger")}
-            className="group h-10.5! w-full max-w-lg rounded-full border-line bg-surface-subtle/75 px-4 text-sm font-normal text-muted shadow-2xs transition-all hover:border-brand/45 hover:bg-surface cursor-text!"
+            className="group h-9.5! w-full max-w-md rounded-full border-line bg-surface-subtle/75 px-4 text-sm font-normal text-muted transition-all hover:border-brand/45 hover:bg-surface lg:max-w-xl cursor-text!"
           >
             <span className="flex min-w-0 items-center gap-2.5">
               <Search className="size-4 shrink-0 text-muted transition-colors group-hover:text-brand" />
@@ -80,7 +83,7 @@ export function Topbar({ onOpenMobileNav, onOpenSearch }) {
         </div>
 
         <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
-          <div className="lg:hidden">
+          <div className="md:hidden">
             <Button
               variant="secondary"
               size="icon"
@@ -92,24 +95,19 @@ export function Topbar({ onOpenMobileNav, onOpenSearch }) {
             </Button>
           </div>
 
-          <Link href="/security/sessions" className="hidden xl:block">
+          <Link
+            href="/settings"
+            aria-label={t("navSettings")}
+            title={t("navSettings")}
+          >
             <Button
               variant="secondary"
-              size="sm"
-              className="h-9.5 rounded-full px-3.5 text-xs"
+              size="icon"
+              className="size-9.5 rounded-full"
             >
-              <span
-                className="size-1.5 rounded-full bg-success"
-                aria-hidden="true"
-              />
-              <ShieldCheck className="size-3.5 text-muted" />
-              <span>{t("devices")}</span>
+              <Settings className="size-4 text-muted" />
             </Button>
           </Link>
-
-          <div className="hidden md:block">
-            <ThemeLocaleControls compact />
-          </div>
 
           <QuickCreateMenu />
         </div>

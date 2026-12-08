@@ -1,8 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowUpRight, ShieldCheck } from "lucide-react";
-import { ROLE_LABELS } from "@/config/navigation.registry";
+import { ArrowUpRight, Settings } from "lucide-react";
+import { ROLE_LABEL_KEYS } from "@/config/navigation.registry";
 import { Card } from "@/components/ui/Card";
 import { StatusPill } from "@/components/ui/StatusPill";
 import { Button } from "@/components/ui/Button";
@@ -15,19 +15,19 @@ export function WorkspaceIdentityCard({ user, role, t }) {
 
   const rows = [
     { label: t("domainLabel"), value: domainUrl, ltr: true },
-    { label: "Data Region", value: dbRegion, ltr: true },
-    { label: "Account Email", value: user?.email || "—", ltr: true },
-    { label: "Access Role", value: ROLE_LABELS[role] || "Store Owner" },
+    { label: t("dataRegion"), value: dbRegion, ltr: true },
+    { label: t("accountEmail"), value: user?.email || "—", ltr: true },
+    { label: t("accessRole"), value: t(ROLE_LABEL_KEYS[role] || "roleOwner") },
   ];
 
   return (
     <Card className="flex flex-col justify-between gap-4">
       <div className="flex items-center justify-between gap-2">
         <div className="text-start">
-          <h2 className="text-sm font-semibold text-ink">Store workspace</h2>
-          <p className="text-xs text-muted">
-            Tenant isolation & compliance status.
-          </p>
+          <h2 className="text-sm font-semibold text-ink">
+            {t("workspaceTitle")}
+          </h2>
+          <p className="text-xs text-muted">{t("workspaceIdentitySub")}</p>
         </div>
         <StatusPill tone={kycStatus === "verified" ? "success" : "warning"}>
           KYC: {kycStatus}
@@ -61,7 +61,7 @@ export function WorkspaceIdentityCard({ user, role, t }) {
         </div>
       </dl>
 
-      <Link href="/security/sessions">
+      <Link href="/settings">
         <Button
           variant="secondary"
           size="sm"
@@ -70,8 +70,8 @@ export function WorkspaceIdentityCard({ user, role, t }) {
           className="rounded-xl"
         >
           <span className="inline-flex items-center gap-2">
-            <ShieldCheck className="size-4 text-brand" />
-            <span>{t("manageDevices")}</span>
+            <Settings className="size-4 text-brand" />
+            <span>{t("settingsTitle")}</span>
           </span>
           <ArrowUpRight className="size-3.5 text-muted rtl:-scale-x-100" />
         </Button>

@@ -1,15 +1,17 @@
 "use client";
 
 import { Banknote, Package, ShoppingBag, Users } from "lucide-react";
+import { useLocale } from "@/context/LocaleContext";
 import { MetricCard } from "@/components/ui/MetricCard";
 import { Skeleton } from "@/components/ui/Skeleton";
 
 function formatMoney(amount, currency = "PKR") {
-  const num = Number(amount || 0);
-  return `${currency} ${num.toLocaleString(undefined, { maximumFractionDigits: 0 })}`;
+  return `${currency} ${Number(amount || 0).toLocaleString(undefined, { maximumFractionDigits: 0 })}`;
 }
 
 export function DashboardKpiGrid({ stats, loading }) {
+  const { t } = useLocale();
+
   if (loading) {
     return (
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
@@ -29,36 +31,40 @@ export function DashboardKpiGrid({ stats, loading }) {
   return (
     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
       <MetricCard
-        label="Realized Revenue"
+        label={t("kpiRevenue")}
         icon={Banknote}
         value={formatMoney(orders.realized_revenue_pkr, currency)}
-        pill="Settled"
+        pill={t("kpiSettled")}
         pillTone="success"
-        meta={`Gross ${formatMoney(orders.gross_order_value_pkr, currency)}`}
+        meta={`${t("kpiGross")} ${formatMoney(orders.gross_order_value_pkr, currency)}`}
       />
       <MetricCard
-        label="Total Orders"
+        label={t("kpiOrders")}
         icon={ShoppingBag}
         value={Number(orders.total_orders || 0).toLocaleString()}
-        pill={`${orders.active_pending_orders || 0} pending`}
+        pill={`${orders.active_pending_orders || 0} ${t("kpiPending")}`}
         pillTone="brand"
-        meta={`${orders.delivered_orders || 0} delivered`}
+        meta={`${orders.delivered_orders || 0} ${t("kpiDelivered")}`}
       />
       <MetricCard
-        label="Active Catalog"
+        label={t("kpiCatalog")}
         icon={Package}
         value={Number(catalog.total_products || 0).toLocaleString()}
-        pill={lowStock > 0 ? `${lowStock} low stock` : "Stock healthy"}
+        pill={
+          lowStock > 0
+            ? `${lowStock} ${t("kpiLowStock")}`
+            : t("kpiStockHealthy")
+        }
         pillTone={lowStock > 0 ? "warning" : "success"}
-        meta="Published SKUs"
+        meta={t("kpiPublishedSkus")}
       />
       <MetricCard
-        label="Customers"
+        label={t("kpiCustomers")}
         icon={Users}
         value={Number(customers.total_customers || 0).toLocaleString()}
-        pill={`${customers.registered_customers || 0} registered`}
+        pill={`${customers.registered_customers || 0} ${t("kpiRegistered")}`}
         pillTone="neutral"
-        meta="Including guest accounts"
+        meta={t("kpiGuestNote")}
       />
     </div>
   );

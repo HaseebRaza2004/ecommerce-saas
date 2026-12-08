@@ -9,6 +9,7 @@ import {
   Package,
   PanelLeft,
   ScanFace,
+  Settings,
   ShieldCheck,
   ShoppingBag,
   Store,
@@ -16,12 +17,11 @@ import {
   X,
 } from "lucide-react";
 import { BRAND_CONFIG } from "@/config/brand.config";
-import { filterNavByRole, ROLE_LABELS } from "@/config/navigation.registry";
+import { filterNavByRole, ROLE_LABEL_KEYS } from "@/config/navigation.registry";
 import { useAuth } from "@/context/AuthContext";
 import { useLocale } from "@/context/LocaleContext";
 import { useToast } from "@/context/ToastContext";
 import { Button } from "@/components/ui/Button";
-import { ThemeLocaleControls } from "@/components/ui/ThemeLocaleControls";
 
 const ICONS = {
   LayoutDashboard,
@@ -32,6 +32,7 @@ const ICONS = {
   Store,
   ShieldCheck,
   Users,
+  Settings,
 };
 
 export function SidebarContent({
@@ -51,6 +52,7 @@ export function SidebarContent({
   const storeLabel = user?.storeName || user?.store_name || t("consoleBadge");
   const emailLabel = user?.email || "Merchant";
   const initials = emailLabel.slice(0, 2).toUpperCase();
+  const roleLabel = t(ROLE_LABEL_KEYS[role] || "roleOwner");
 
   const handleLogout = async () => {
     await logout();
@@ -97,7 +99,7 @@ export function SidebarContent({
             variant="sidebarPlain"
             size="iconSm"
             onClick={onCloseMobile}
-            aria-label="Close navigation menu"
+            aria-label={t("close")}
           >
             <X className="size-4" />
           </Button>
@@ -106,7 +108,6 @@ export function SidebarContent({
             variant="sidebarPlain"
             size="iconSm"
             onClick={onToggleCollapse}
-            title={isCompact ? "Expand sidebar" : "Collapse sidebar"}
             aria-label={isCompact ? "Expand sidebar" : "Collapse sidebar"}
             className="size-8 rounded-xl bg-white/8 text-sidebar-ink hover:bg-white/14"
           >
@@ -119,16 +120,12 @@ export function SidebarContent({
         <div className="relative z-10 grid grid-cols-3 gap-2 border-b border-white/8 px-3 py-3">
           {[
             {
-              label: t("dashboard"),
+              label: t("navDashboard"),
               href: "/dashboard",
               Icon: LayoutDashboard,
             },
-            { label: "Storefront", href: "/storefront", Icon: Store },
-            {
-              label: t("devices"),
-              href: "/security/sessions",
-              Icon: ShieldCheck,
-            },
+            { label: t("navStorefront"), href: "/storefront", Icon: Store },
+            { label: t("navSettings"), href: "/settings", Icon: Settings },
           ].map((tile) => (
             <Link
               key={tile.href}
@@ -137,7 +134,7 @@ export function SidebarContent({
               className="flex flex-col items-center gap-1.5 rounded-2xl border border-white/8 bg-white/6 px-2 py-2.5 text-[11px] font-medium text-sidebar-ink transition-colors hover:bg-white/12"
             >
               <tile.Icon className="size-4 text-accent" />
-              <span className="truncate">{tile.label}</span>
+              <span className="max-w-full truncate">{tile.label}</span>
             </Link>
           ))}
         </div>
@@ -150,12 +147,15 @@ export function SidebarContent({
           <div key={group.id} className="space-y-1">
             {!isCompact && (
               <p className="px-2.5 pb-1 text-start text-[10px] font-semibold tracking-[0.09em] uppercase text-sidebar-muted/75">
-                {group.label}
+                {t(group.labelKey)}
               </p>
             )}
             {group.items.map((item) => {
               const Icon = ICONS[item.icon] || LayoutDashboard;
-              const active = pathname === item.href;
+              const label = t(item.labelKey);
+              const active =
+                pathname === item.href ||
+                (item.href === "/settings" && pathname.startsWith("/security"));
               const cls = `flex items-center rounded-2xl border text-xs font-medium transition-all ${
                 isCompact
                   ? "mx-auto size-10 justify-center p-0"
@@ -173,27 +173,25 @@ export function SidebarContent({
                   key={item.id}
                   href={item.href}
                   onClick={isMobile ? onCloseMobile : undefined}
-                  title={isCompact ? item.label : undefined}
+                  title={isCompact ? label : undefined}
                   className={cls}
                 >
                   <Icon
                     className={`size-4 shrink-0 ${active ? "text-accent" : ""}`}
                   />
-                  {!isCompact && <span className="truncate">{item.label}</span>}
+                  {!isCompact && <span className="truncate">{label}</span>}
                 </Link>
               ) : (
                 <div
                   key={item.id}
-                  title={
-                    isCompact ? `${item.label} (${item.stepTag})` : undefined
-                  }
+                  title={isCompact ? `${label} (${item.stepTag})` : undefined}
                   className={cls}
                 >
                   <Icon className="size-4 shrink-0" />
                   {!isCompact && (
                     <>
                       <span className="flex-1 truncate text-start">
-                        {item.label}
+                        {label}
                       </span>
                       <span className="rounded-full bg-white/8 px-2 py-0.5 text-[10px]">
                         {item.stepTag}
@@ -207,8 +205,7 @@ export function SidebarContent({
         ))}
       </nav>
 
-      <div className="relative z-10 shrink-0 space-y-2.5 border-t border-white/8 p-2.5">
-        {isMobile && <ThemeLocaleControls compact />}
+      <div className="relative z-10 shrink-0 border-t border-white/8 p-2.5">
         <div
           className={`flex items-center gap-2 rounded-2xl border border-white/8 bg-white/6 p-2 ${isCompact ? "flex-col justify-center gap-2 py-2.5" : ""}`}
         >
@@ -220,9 +217,7 @@ export function SidebarContent({
               <p className="truncate text-xs font-medium text-white" dir="ltr">
                 {emailLabel}
               </p>
-              <p className="truncate text-[11px] text-accent">
-                {ROLE_LABELS[role] || "Store Owner"}
-              </p>
+              <p className="truncate text-[11px] text-accent">{roleLabel}</p>
             </div>
           )}
           <Button

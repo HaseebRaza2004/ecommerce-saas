@@ -1,3 +1,11 @@
+export const ROLE_LABEL_KEYS = Object.freeze({
+  saas_super_admin: "roleSaasAdmin",
+  super_merchant: "roleOwner",
+  store_manager: "roleManager",
+  cashier: "roleCashier",
+  delivery_rider: "roleRider",
+});
+
 export const ROLE_LABELS = Object.freeze({
   saas_super_admin: "SaaS Super Admin",
   super_merchant: "Store Owner",
@@ -6,76 +14,76 @@ export const ROLE_LABELS = Object.freeze({
   delivery_rider: "Delivery Rider",
 });
 
-const ALL_ROLES = [
+const ALL = [
   "saas_super_admin",
   "super_merchant",
   "store_manager",
   "cashier",
   "delivery_rider",
 ];
-const OWNER_ROLES = ["saas_super_admin", "super_merchant"];
-const MANAGER_ROLES = ["saas_super_admin", "super_merchant", "store_manager"];
+const OWNERS = ["saas_super_admin", "super_merchant"];
+const MANAGERS = ["saas_super_admin", "super_merchant", "store_manager"];
 
 export const NAV_GROUPS = Object.freeze([
   {
     id: "overview",
-    label: "Command Center",
+    labelKey: "navGroupOverview",
     items: [
       {
         id: "dashboard",
-        label: "Dashboard",
+        labelKey: "navDashboard",
         href: "/dashboard",
         icon: "LayoutDashboard",
-        roles: ALL_ROLES,
+        roles: ALL,
         ready: true,
       },
       {
         id: "storefront",
-        label: "Storefront & Policies",
+        labelKey: "navStorefront",
         href: "/storefront",
         icon: "Store",
-        roles: MANAGER_ROLES,
+        roles: MANAGERS,
         ready: true,
       },
       {
         id: "kyc",
-        label: "Biometric KYC",
+        labelKey: "navKyc",
         href: "/kyc",
         icon: "ScanFace",
-        roles: OWNER_ROLES,
+        roles: OWNERS,
         ready: false,
-        stepTag: "Step 3",
+        stepTag: "Step 3B",
       },
     ],
   },
   {
     id: "commerce",
-    label: "Commerce",
+    labelKey: "navGroupCommerce",
     items: [
       {
         id: "catalog",
-        label: "Categories & Products",
+        labelKey: "navCatalog",
         href: "/products",
         icon: "Package",
-        roles: MANAGER_ROLES,
+        roles: MANAGERS,
         ready: false,
         stepTag: "Step 4",
       },
       {
         id: "orders",
-        label: "Orders & PIN Unlock",
+        labelKey: "navOrders",
         href: "/orders",
         icon: "ShoppingBag",
-        roles: ALL_ROLES,
+        roles: ALL,
         ready: false,
         stepTag: "Step 5",
       },
       {
         id: "payments",
-        label: "Logistics & Payments",
+        labelKey: "navPayments",
         href: "/payments",
         icon: "CreditCard",
-        roles: OWNER_ROLES,
+        roles: OWNERS,
         ready: false,
         stepTag: "Step 5",
       },
@@ -83,24 +91,23 @@ export const NAV_GROUPS = Object.freeze([
   },
   {
     id: "security",
-    label: "Security & Access",
+    labelKey: "navGroupSecurity",
     items: [
       {
-        id: "sessions",
-        label: "Active Devices",
-        href: "/security/sessions",
-        icon: "ShieldCheck",
-        roles: ALL_ROLES,
+        id: "staff",
+        labelKey: "navStaff",
+        href: "/staff",
+        icon: "Users",
+        roles: OWNERS,
         ready: true,
       },
       {
-        id: "staff",
-        label: "Staff & Roles",
-        href: "/staff",
-        icon: "Users",
-        roles: OWNER_ROLES,
-        ready: false,
-        stepTag: "Step 3",
+        id: "settings",
+        labelKey: "navSettings",
+        href: "/settings",
+        icon: "Settings",
+        roles: ALL,
+        ready: true,
       },
     ],
   },

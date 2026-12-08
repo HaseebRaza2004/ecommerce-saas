@@ -98,10 +98,10 @@ export function ActiveSessionsManager() {
       : sessions;
 
   const tabs = [
-    { id: "all", label: "All devices", count: sessions.length },
+    { id: "all", label: t("All devices"), count: sessions.length },
     {
       id: "current",
-      label: "This device",
+      label: t("This device"),
       count: sessions.filter((s) => s.is_current_device).length,
     },
   ];
@@ -132,7 +132,7 @@ export function ActiveSessionsManager() {
           </div>
         ) : visibleSessions.length === 0 ? (
           <p className="p-8 text-center text-xs text-muted">
-            No matching active sessions found.
+           {t("noSessionsFound")}
           </p>
         ) : (
           <div className="divide-y divide-line/70">

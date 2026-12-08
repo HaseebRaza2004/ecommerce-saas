@@ -7,59 +7,14 @@ import {
   CornerDownLeft,
   LayoutDashboard,
   Search,
-  ShieldCheck,
+  Settings,
   Store,
+  Users,
 } from "lucide-react";
 import { useLocale } from "@/context/LocaleContext";
 import { Input } from "@/components/ui/Input";
 import { Button } from "@/components/ui/Button";
 import { SearchResultRow } from "@/components/layout/SearchResultRow";
-
-const SEARCH_ITEMS = [
-  {
-    id: "dash",
-    section: "top",
-    code: "DB",
-    label: "Dashboard Overview",
-    meta: "Workspace · Store health & status",
-    href: "/dashboard",
-    icon: LayoutDashboard,
-  },
-  {
-    id: "sec",
-    section: "top",
-    code: "AD",
-    label: "Active Device Sessions",
-    meta: "Security · View browsers & Panic logout",
-    href: "/security/sessions",
-    icon: ShieldCheck,
-  },
-  {
-    id: "goto-dash",
-    section: "goto",
-    label: "Dashboard",
-    meta: "Page",
-    href: "/dashboard",
-    icon: LayoutDashboard,
-  },
-  {
-    id: "goto-sec",
-    section: "goto",
-    label: "Active Devices",
-    meta: "Security Page",
-    href: "/security/sessions",
-    icon: ShieldCheck,
-  },
-  {
-    id: "sf",
-    section: "top",
-    code: "SF",
-    label: "Storefront & Policies",
-    meta: "Theme · Colors, banners & legal pages",
-    href: "/storefront",
-    icon: Store,
-  },
-];
 
 function CommandSearchDialog({ onClose }) {
   const router = useRouter();
@@ -67,20 +22,60 @@ function CommandSearchDialog({ onClose }) {
   const [query, setQuery] = useState("");
   const [activeIdx, setActiveIdx] = useState(0);
 
+  const items = useMemo(
+    () => [
+      {
+        id: "dash",
+        section: "top",
+        code: "DB",
+        label: t("navDashboard"),
+        meta: t("workspaceSub"),
+        href: "/dashboard",
+        icon: LayoutDashboard,
+      },
+      {
+        id: "sf",
+        section: "top",
+        code: "SF",
+        label: t("navStorefront"),
+        meta: t("sfSub"),
+        href: "/storefront",
+        icon: Store,
+      },
+      {
+        id: "staff",
+        section: "top",
+        code: "ST",
+        label: t("navStaff"),
+        meta: t("staffSub"),
+        href: "/staff",
+        icon: Users,
+      },
+      {
+        id: "set",
+        section: "goto",
+        label: t("navSettings"),
+        meta: t("settingsSub"),
+        href: "/settings",
+        icon: Settings,
+      },
+    ],
+    [t],
+  );
+
   const q = query.trim().toLowerCase();
   const { topItems, gotoItems, flatList } = useMemo(() => {
-    const matched = SEARCH_ITEMS.filter(
+    const matched = items.filter(
       (i) =>
         i.label.toLowerCase().includes(q) || i.meta.toLowerCase().includes(q),
     );
     const top = matched.filter((i) => i.section === "top");
     const go = matched.filter((i) => i.section === "goto");
     return { topItems: top, gotoItems: go, flatList: [...top, ...go] };
-  }, [q]);
+  }, [items, q]);
 
   const safeIdx =
     flatList.length > 0 ? Math.min(activeIdx, flatList.length - 1) : 0;
-
   const selectItem = (href) => {
     router.push(href);
     onClose(false);
@@ -93,10 +88,10 @@ function CommandSearchDialog({ onClose }) {
         onClose(false);
       } else if (e.key === "ArrowDown" && flatList.length > 0) {
         e.preventDefault();
-        setActiveIdx((prev) => (prev + 1) % flatList.length);
+        setActiveIdx((p) => (p + 1) % flatList.length);
       } else if (e.key === "ArrowUp" && flatList.length > 0) {
         e.preventDefault();
-        setActiveIdx((prev) => (prev - 1 + flatList.length) % flatList.length);
+        setActiveIdx((p) => (p - 1 + flatList.length) % flatList.length);
       } else if (e.key === "Enter" && flatList[safeIdx]) {
         e.preventDefault();
         router.push(flatList[safeIdx].href);
@@ -143,12 +138,9 @@ function CommandSearchDialog({ onClose }) {
             esc
           </Button>
         </div>
-
         <div className="flex-1 space-y-3 overflow-y-auto p-2.5 text-start">
           {flatList.length === 0 ? (
-            <p className="py-8 text-center text-xs text-muted">
-              No matching pages or actions found.
-            </p>
+            <p className="py-8 text-center text-xs text-muted">—</p>
           ) : (
             <>
               <div className="space-y-1">
@@ -187,7 +179,6 @@ function CommandSearchDialog({ onClose }) {
             </>
           )}
         </div>
-
         <footer className="flex flex-wrap items-center gap-4 border-t border-line bg-surface-subtle/60 px-4 py-2.5 text-[11px] text-muted">
           <span className="inline-flex items-center gap-1.5">
             <kbd className="rounded-md border border-line bg-surface px-1.5 py-0.5 font-mono text-[10px]">

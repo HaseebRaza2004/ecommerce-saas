@@ -1,25 +1,27 @@
 "use client";
 
+import { useLocale } from "@/context/LocaleContext";
 import { Card } from "@/components/ui/Card";
 import { Skeleton } from "@/components/ui/Skeleton";
 
 export function OrderPipelineCard({ stats, loading }) {
+  const { t } = useLocale();
   const orders = stats?.orders || {};
   const total = Math.max(1, Number(orders.total_orders || 0));
 
   const rows = [
     {
-      label: "Delivered orders",
+      label: t("pipelineDelivered"),
       count: Number(orders.delivered_orders || 0),
       bar: "bg-success",
     },
     {
-      label: "Active & pending",
+      label: t("pipelinePending"),
       count: Number(orders.active_pending_orders || 0),
       bar: "bg-brand",
     },
     {
-      label: "Cancelled or returned",
+      label: t("pipelineCancelled"),
       count: Number(orders.cancelled_or_returned || 0),
       bar: "bg-danger",
     },
@@ -28,12 +30,8 @@ export function OrderPipelineCard({ stats, loading }) {
   return (
     <Card className="flex flex-col justify-between gap-5">
       <div className="space-y-1 text-start">
-        <h2 className="text-sm font-semibold text-ink">
-          Order fulfillment breakdown
-        </h2>
-        <p className="text-xs text-muted">
-          Live single-hop NeonDB order distribution.
-        </p>
+        <h2 className="text-sm font-semibold text-ink">{t("pipelineTitle")}</h2>
+        <p className="text-xs text-muted">{t("pipelineSub")}</p>
       </div>
 
       {loading ? (
@@ -72,9 +70,9 @@ export function OrderPipelineCard({ stats, loading }) {
       )}
 
       <div className="flex items-center justify-between border-t border-line pt-3.5 text-xs text-muted">
-        <span>Total order volume</span>
+        <span>{t("pipelineTotal")}</span>
         <span className="font-semibold tabular-nums text-ink">
-          {Number(orders.total_orders || 0).toLocaleString()} orders
+          {Number(orders.total_orders || 0).toLocaleString()} {t("ordersUnit")}
         </span>
       </div>
     </Card>

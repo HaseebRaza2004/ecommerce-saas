@@ -1,6 +1,7 @@
 "use client";
 
 import { Megaphone } from "lucide-react";
+import { useLocale } from "@/context/LocaleContext";
 import {
   STOREFRONT_CURRENCIES,
   STOREFRONT_LANGUAGES,
@@ -13,26 +14,21 @@ import { R2ImageUploader } from "@/components/ui/R2ImageUploader";
 import { Button } from "@/components/ui/Button";
 
 export function StorefrontLayoutTab({ value, onPatch }) {
+  const { t } = useLocale();
   const heroUrl = value.heroBanners?.[0] || "";
 
   return (
     <div className="space-y-4">
       <Card className="space-y-4 text-start">
-        <h2 className="text-sm font-semibold text-ink">
-          Category & Hero Layout
-        </h2>
+        <h2 className="text-sm font-semibold text-ink">{t("sfLayoutCard")}</h2>
         <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
           {[
             {
               id: "visual_grid",
-              title: "Visual Photo Grid",
-              desc: "Daraz-style category image tiles.",
+              title: t("sfVisualGrid"),
+              desc: t("sfVisualGridDesc"),
             },
-            {
-              id: "text_bar",
-              title: "Minimal Text Bar",
-              desc: "Luxury / Zero Lifestyle navbar strip.",
-            },
+            { id: "text_bar", title: t("sfTextBar"), desc: t("sfTextBarDesc") },
           ].map((opt) => {
             const active = value.categoryDisplayStyle === opt.id;
             return (
@@ -56,61 +52,57 @@ export function StorefrontLayoutTab({ value, onPatch }) {
         </div>
 
         <R2ImageUploader
-          label="Primary Hero Banner"
+          label={t("sfHeroBanner")}
           value={heroUrl}
           onChange={(url) => onPatch({ heroBanners: url ? [url] : [] })}
           folder="banners"
-          hint="Recommended 16:7 landscape WebP banner."
         />
       </Card>
 
-      <Card className="space-y-3">
-        <h2 className="text-start text-sm font-semibold text-ink">
-          Interactive Storefront Features
+      <Card className="space-y-3 text-start">
+        <h2 className="text-sm font-semibold text-ink">
+          {t("sfFeaturesCard")}
         </h2>
         <ToggleSwitch
-          label="Top Announcement Bar"
-          description="Highlight shipping thresholds or flash offers."
+          label={t("sfAnnouncement")}
+          description={t("sfAnnouncementDesc")}
           checked={value.showAnnouncementBar}
           onChange={(v) => onPatch({ showAnnouncementBar: v })}
         />
         {value.showAnnouncementBar && (
           <Input
-            label="Announcement Text"
+            label={t("sfAnnouncementText")}
             icon={Megaphone}
             value={value.announcementText}
             onChange={(e) => onPatch({ announcementText: e.target.value })}
-            placeholder="Free shipping on orders above PKR 5,000!"
           />
         )}
         <ToggleSwitch
-          label="Quick-View Product Modal"
-          description="Let buyers add variants without leaving the catalog grid."
+          label={t("sfQuickView")}
+          description={t("sfQuickViewDesc")}
           checked={value.enableQuickViewModal}
           onChange={(v) => onPatch({ enableQuickViewModal: v })}
         />
         <ToggleSwitch
-          label="Floating WhatsApp Support Button"
-          description="Direct customer inquiry button on storefront."
+          label={t("sfWhatsappBtn")}
+          description={t("sfWhatsappBtnDesc")}
           checked={value.enableWhatsappFloatingButton}
           onChange={(v) => onPatch({ enableWhatsappFloatingButton: v })}
         />
       </Card>
 
-      <Card className="space-y-4">
-        <h2 className="text-start text-sm font-semibold text-ink">
-          Localization & Currency
-        </h2>
+      <Card className="space-y-4 text-start">
+        <h2 className="text-sm font-semibold text-ink">{t("sfLocaleCard")}</h2>
         <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
           <Dropdown
-            label="Base Currency"
+            label={t("sfBaseCurrency")}
             align="start"
             value={value.defaultCurrency}
             onChange={(v) => onPatch({ defaultCurrency: v })}
             options={STOREFRONT_CURRENCIES}
           />
           <Dropdown
-            label="Default Language"
+            label={t("sfDefaultLang")}
             align="start"
             value={value.defaultLanguage}
             onChange={(v) => onPatch({ defaultLanguage: v })}
@@ -118,8 +110,8 @@ export function StorefrontLayoutTab({ value, onPatch }) {
           />
         </div>
         <ToggleSwitch
-          label="Auto Geo-IP Display Currency"
-          description="Display live 24h FX estimates based on visitor country."
+          label={t("sfAutoGeo")}
+          description={t("sfAutoGeoDesc")}
           checked={value.enableAutoGeoCurrency}
           onChange={(v) => onPatch({ enableAutoGeoCurrency: v })}
         />

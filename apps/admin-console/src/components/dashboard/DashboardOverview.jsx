@@ -20,7 +20,7 @@ const ANALYTICS_ROLES = new Set([
 
 export function DashboardOverview() {
   const { user, role } = useAuth();
-  const { t } = useLocale();
+  const { locale, t } = useLocale();
   const canViewStats = ANALYTICS_ROLES.has(role || "super_merchant");
 
   const [stats, setStats] = useState(null);
@@ -43,9 +43,8 @@ export function DashboardOverview() {
           !controller.signal.aborted &&
           err?.name !== "AbortError" &&
           err?.status !== 403
-        ) {
+        )
           setError(err.message);
-        }
       })
       .finally(() => {
         if (!controller.signal.aborted) setLoading(false);
@@ -66,17 +65,20 @@ export function DashboardOverview() {
     }
   };
 
-  const storeName = user?.storeName || user?.store_name || "Merchant Workspace";
-  const todayLabel = new Date().toLocaleDateString(undefined, {
-    weekday: "long",
-    month: "short",
-    day: "numeric",
-  });
+  const storeName = user?.storeName || user?.store_name || "Commercia";
+  const todayLabel = new Date().toLocaleDateString(
+    locale === "en" ? "en-US" : locale,
+    {
+      weekday: "long",
+      month: "short",
+      day: "numeric",
+    },
+  );
 
   return (
     <div className="animate-fade-in space-y-6">
       <PageHeader
-        title={`Good day, ${storeName}`}
+        title={`${t("goodDay")} ${storeName}`}
         subtitle={`${todayLabel} · ${t("workspaceSub")}`}
         actions={
           canViewStats && (
@@ -95,11 +97,8 @@ export function DashboardOverview() {
           )
         }
       />
-
       {error && <Alert tone="error" message={error} />}
-
       {canViewStats && <DashboardKpiGrid stats={stats} loading={loading} />}
-
       <div
         className={`grid grid-cols-1 gap-5 ${canViewStats ? "lg:grid-cols-5" : ""}`}
       >
