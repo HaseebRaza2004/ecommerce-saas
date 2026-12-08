@@ -1,15 +1,23 @@
 "use client";
 
 import { useState } from "react";
+import { useMediaQuery } from "@/hooks/useMediaQuery";
 import { Sidebar } from "@/components/layout/Sidebar";
 import { Topbar } from "@/components/layout/Topbar";
 import { CommandSearchModal } from "@/components/layout/CommandSearchModal";
 import { MobileBottomNav } from "@/components/layout/MobileBottomNav";
 
 export function DashboardShell({ children }) {
-  const [collapsed, setCollapsed] = useState(false);
+  const isDesktopLg = useMediaQuery("(min-width: 1024px)", true);
+  const [userCollapsed, setUserCollapsed] = useState(null);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
+
+  const collapsed = userCollapsed !== null ? userCollapsed : !isDesktopLg;
+
+  const handleToggleCollapse = () => {
+    setUserCollapsed(!collapsed);
+  };
 
   const handleSearchState = (next) => {
     setSearchOpen((prev) => (next === "toggle" ? !prev : Boolean(next)));
@@ -19,7 +27,7 @@ export function DashboardShell({ children }) {
     <div className="console-canvas flex min-h-screen w-full">
       <Sidebar
         collapsed={collapsed}
-        onToggleCollapse={() => setCollapsed((prev) => !prev)}
+        onToggleCollapse={handleToggleCollapse}
         mobileOpen={mobileOpen}
         onCloseMobile={() => setMobileOpen(false)}
       />
@@ -29,15 +37,12 @@ export function DashboardShell({ children }) {
           onOpenMobileNav={() => setMobileOpen(true)}
           onOpenSearch={() => setSearchOpen(true)}
         />
-        <main className="mx-auto w-full max-w-7xl flex-1 p-4 pb-20 sm:p-6 md:pb-8">
+        <main className="mx-auto w-full max-w-7xl flex-1 p-3 pb-24 sm:p-5 md:pb-8">
           {children}
         </main>
       </div>
 
-      <MobileBottomNav
-        onOpenSearch={() => setSearchOpen(true)}
-        onOpenMenu={() => setMobileOpen(true)}
-      />
+      <MobileBottomNav onOpenMenu={() => setMobileOpen(true)} />
       <CommandSearchModal open={searchOpen} onClose={handleSearchState} />
     </div>
   );

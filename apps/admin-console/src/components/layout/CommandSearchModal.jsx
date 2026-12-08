@@ -8,6 +8,7 @@ import {
   LayoutDashboard,
   Search,
   ShieldCheck,
+  Store,
 } from "lucide-react";
 import { useLocale } from "@/context/LocaleContext";
 import { Input } from "@/components/ui/Input";
@@ -48,6 +49,15 @@ const SEARCH_ITEMS = [
     meta: "Security Page",
     href: "/security/sessions",
     icon: ShieldCheck,
+  },
+  {
+    id: "sf",
+    section: "top",
+    code: "SF",
+    label: "Storefront & Policies",
+    meta: "Theme · Colors, banners & legal pages",
+    href: "/storefront",
+    icon: Store,
   },
 ];
 

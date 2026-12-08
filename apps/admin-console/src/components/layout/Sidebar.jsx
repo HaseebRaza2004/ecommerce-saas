@@ -27,9 +27,11 @@ export function Sidebar({
   return (
     <>
       <aside
-        className={`hidden shrink-0 border-e border-line transition-[width] duration-200 lg:block ${collapsed ? "w-18" : "w-60"}`}
+        className={`hidden shrink-0 transition-[width] duration-200 md:block ${
+          collapsed ? "w-21" : "w-63"
+        }`}
       >
-        <div className="sticky top-0 h-screen">
+        <div className="sticky top-0 h-screen p-3 pe-0">
           <SidebarContent
             isMobile={false}
             collapsed={collapsed}
@@ -42,16 +44,16 @@ export function Sidebar({
         typeof document !== "undefined" &&
         createPortal(
           <div
-            className="fixed inset-0 z-50 flex lg:hidden"
+            className="fixed inset-0 z-50 flex p-2.5 md:hidden"
             role="dialog"
             aria-modal="true"
           >
             <div
               aria-hidden="true"
               onClick={onCloseMobile}
-              className="fixed inset-0 bg-black/45 backdrop-blur-[2px]"
+              className="fixed inset-0 bg-black/50 backdrop-blur-[2px]"
             />
-            <aside className="animate-fade-in relative z-10 h-full w-72 max-w-[85vw] overflow-hidden rounded-e-2xl shadow-2xl">
+            <aside className="animate-fade-in relative z-10 h-full w-76 max-w-[88vw]">
               <SidebarContent
                 isMobile
                 collapsed={false}

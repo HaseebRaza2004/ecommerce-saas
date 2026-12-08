@@ -3,11 +3,11 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
-  ChevronLeft,
   CreditCard,
   LayoutDashboard,
   LogOut,
   Package,
+  PanelLeft,
   ScanFace,
   ShieldCheck,
   ShoppingBag,
@@ -63,14 +63,21 @@ export function SidebarContent({
   };
 
   return (
-    <div className="flex h-full flex-col bg-sidebar text-sidebar-ink">
-      <div className="flex h-15 shrink-0 items-center justify-between border-b border-white/8 px-4">
+    <div className="relative flex h-full flex-col overflow-hidden rounded-3xl border border-white/10 bg-sidebar text-sidebar-ink shadow-xl">
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -top-20 -inset-s-16 size-56 rounded-full bg-brand/30 blur-3xl"
+      />
+
+      <div
+        className={`relative z-10 flex shrink-0 border-b border-white/8 ${isCompact ? "flex-col items-center gap-2.5 py-3.5" : "items-center justify-between px-4 py-3.5"}`}
+      >
         <Link
           href="/dashboard"
           onClick={isMobile ? onCloseMobile : undefined}
           className="flex min-w-0 items-center gap-2.5"
         >
-          <span className="flex size-8 shrink-0 items-center justify-center rounded-xl bg-brand text-sm font-bold text-brand-ink shadow-xs">
+          <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-brand text-sm font-bold text-brand-ink shadow-sm">
             C
           </span>
           {!isCompact && (
@@ -99,32 +106,66 @@ export function SidebarContent({
             variant="sidebarPlain"
             size="iconSm"
             onClick={onToggleCollapse}
+            title={isCompact ? "Expand sidebar" : "Collapse sidebar"}
             aria-label={isCompact ? "Expand sidebar" : "Collapse sidebar"}
+            className="size-8 rounded-xl bg-white/8 text-sidebar-ink hover:bg-white/14"
           >
-            <ChevronLeft
-              className={`size-4 transition-transform duration-200 rtl:rotate-180 ${isCompact ? "rotate-180 rtl:rotate-0" : ""}`}
-            />
+            <PanelLeft className="size-4" />
           </Button>
         )}
       </div>
 
-      <nav className="flex-1 space-y-5 overflow-y-auto px-3 py-4">
+      {isMobile && (
+        <div className="relative z-10 grid grid-cols-3 gap-2 border-b border-white/8 px-3 py-3">
+          {[
+            {
+              label: t("dashboard"),
+              href: "/dashboard",
+              Icon: LayoutDashboard,
+            },
+            { label: "Storefront", href: "/storefront", Icon: Store },
+            {
+              label: t("devices"),
+              href: "/security/sessions",
+              Icon: ShieldCheck,
+            },
+          ].map((tile) => (
+            <Link
+              key={tile.href}
+              href={tile.href}
+              onClick={onCloseMobile}
+              className="flex flex-col items-center gap-1.5 rounded-2xl border border-white/8 bg-white/6 px-2 py-2.5 text-[11px] font-medium text-sidebar-ink transition-colors hover:bg-white/12"
+            >
+              <tile.Icon className="size-4 text-accent" />
+              <span className="truncate">{tile.label}</span>
+            </Link>
+          ))}
+        </div>
+      )}
+
+      <nav
+        className={`relative z-10 flex-1 space-y-4 overflow-y-auto py-3.5 ${isCompact ? "px-2" : "px-3"}`}
+      >
         {groups.map((group) => (
           <div key={group.id} className="space-y-1">
             {!isCompact && (
-              <p className="px-2.5 pb-1 text-start text-[10px] font-semibold tracking-[0.08em] uppercase text-sidebar-muted/75">
+              <p className="px-2.5 pb-1 text-start text-[10px] font-semibold tracking-[0.09em] uppercase text-sidebar-muted/75">
                 {group.label}
               </p>
             )}
             {group.items.map((item) => {
               const Icon = ICONS[item.icon] || LayoutDashboard;
               const active = pathname === item.href;
-              const cls = `group flex items-center gap-2.5 rounded-xl border px-2.5 py-2 text-xs font-medium transition-all ${
+              const cls = `flex items-center rounded-2xl border text-xs font-medium transition-all ${
+                isCompact
+                  ? "mx-auto size-10 justify-center p-0"
+                  : "gap-2.5 px-3 py-2.5"
+              } ${
                 active
-                  ? "border-white/12 bg-white/12 text-white shadow-2xs"
+                  ? "border-white/14 bg-white/14 text-white shadow-2xs"
                   : item.ready
-                    ? "border-transparent text-sidebar-ink/80 hover:bg-white/6 hover:text-white"
-                    : "cursor-not-allowed border-transparent text-sidebar-muted/50"
+                    ? "border-transparent text-sidebar-ink/80 hover:bg-white/8 hover:text-white"
+                    : "cursor-not-allowed border-transparent text-sidebar-muted/45"
               }`;
 
               return item.ready ? (
@@ -166,16 +207,12 @@ export function SidebarContent({
         ))}
       </nav>
 
-      <div className="shrink-0 space-y-2.5 border-t border-white/8 p-3">
-        {isMobile && (
-          <div className="sm:hidden">
-            <ThemeLocaleControls compact />
-          </div>
-        )}
+      <div className="relative z-10 shrink-0 space-y-2.5 border-t border-white/8 p-2.5">
+        {isMobile && <ThemeLocaleControls compact />}
         <div
-          className={`flex items-center gap-2.5 rounded-xl border border-white/8 bg-white/5 p-2 ${isCompact ? "flex-col justify-center" : ""}`}
+          className={`flex items-center gap-2 rounded-2xl border border-white/8 bg-white/6 p-2 ${isCompact ? "flex-col justify-center gap-2 py-2.5" : ""}`}
         >
-          <div className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-brand/30 text-xs font-semibold text-white">
+          <div className="flex size-8 shrink-0 items-center justify-center rounded-xl bg-brand/35 text-xs font-semibold text-white">
             {initials}
           </div>
           {!isCompact && (

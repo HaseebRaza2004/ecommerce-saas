@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { LayoutDashboard, Plus, ShieldCheck } from "lucide-react";
+import { LayoutDashboard, Plus, ShieldCheck, Store } from "lucide-react";
 import { useLocale } from "@/context/LocaleContext";
 import { Button } from "@/components/ui/Button";
 
@@ -31,6 +31,12 @@ export function QuickCreateMenu() {
 
   const actions = [
     {
+      label: "Customize Storefront",
+      meta: "Colors, banners & legal policies",
+      href: "/storefront",
+      icon: Store,
+    },
+    {
       label: t("dashboard"),
       meta: t("workspaceSub"),
       href: "/dashboard",
@@ -50,14 +56,14 @@ export function QuickCreateMenu() {
         variant="primary"
         size="sm"
         onClick={() => setOpen((p) => !p)}
-        className="h-9 rounded-full px-3.5 text-xs shadow-xs"
+        className="h-9.5 rounded-full px-3.5 text-xs shadow-xs"
       >
         <Plus className="size-3.5 shrink-0" />
         <span className="hidden sm:inline">{t("quickAction")}</span>
       </Button>
 
       {open && (
-        <div className="animate-fade-in absolute inset-e-0 top-full z-50 mt-2 w-60 rounded-2xl border border-line bg-surface p-1.5 shadow-xl text-start">
+        <div className="animate-fade-in absolute inset-e-0 top-full z-50 mt-2 w-64 rounded-2xl border border-line bg-surface p-1.5 text-start shadow-xl">
           <p className="px-2.5 py-1.5 text-[10px] font-semibold tracking-wider uppercase text-muted">
             {t("quickJump")}
           </p>
@@ -75,7 +81,7 @@ export function QuickCreateMenu() {
                 }}
                 className="w-full gap-2.5 rounded-xl px-2.5 py-2"
               >
-                <span className="flex size-7 shrink-0 items-center justify-center rounded-lg bg-brand-soft text-brand">
+                <span className="flex size-7.5 shrink-0 items-center justify-center rounded-lg bg-brand-soft text-brand">
                   <Icon className="size-3.5" />
                 </span>
                 <span className="min-w-0">
