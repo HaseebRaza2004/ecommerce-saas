@@ -9,6 +9,7 @@ import { Card } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
 import { StatusPill } from "@/components/ui/StatusPill";
 import { SegmentedTabs } from "@/components/ui/SegmentedTabs";
+import { ConfirmModal } from "@/components/ui/ConfirmModal";
 import { Alert } from "@/components/ui/Alert";
 import { Skeleton } from "@/components/ui/Skeleton";
 
@@ -54,8 +55,9 @@ export function SubscriptionPlanTab() {
   const { showToast } = useToast();
   const [sub, setSub] = useState(null);
   const [cycle, setCycle] = useState("monthly");
+  const [pendingTier, setPendingTier] = useState(null);
   const [loading, setLoading] = useState(true);
-  const [busyTier, setBusyTier] = useState("");
+  const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
 
   useEffect(() => {
@@ -65,9 +67,8 @@ export function SubscriptionPlanTab() {
       .then((data) => {
         if (controller.signal.aborted) return;
         setSub(data);
-        if (data?.billingCycle || data?.billing_cycle) {
+        if (data?.billingCycle || data?.billing_cycle)
           setCycle(data.billingCycle || data.billing_cycle);
-        }
       })
       .catch((err) => {
         if (!controller.signal.aborted && err?.name !== "AbortError")
@@ -79,24 +80,26 @@ export function SubscriptionPlanTab() {
     return () => controller.abort();
   }, []);
 
-  const handleSelectPlan = async (planName) => {
+  const confirmPlanSwitch = async () => {
+    if (!pendingTier) return;
     setError("");
-    setBusyTier(planName);
+    setSaving(true);
     try {
       const updated = await analyticsService.updateSubscription({
-        planName,
+        planName: pendingTier.id,
         billingCycle: cycle,
       });
       setSub(updated);
+      setPendingTier(null);
       showToast({
         title: t("tabSubscription"),
-        message: `Switched to ${planName.toUpperCase()} (${cycle}).`,
+        message: `Switched to ${pendingTier.name} (${cycle}).`,
         tone: "success",
       });
     } catch (err) {
       setError(err.message);
     } finally {
-      setBusyTier("");
+      setSaving(false);
     }
   };
 
@@ -108,6 +111,7 @@ export function SubscriptionPlanTab() {
   return (
     <div className="space-y-5 text-start">
       {error && <Alert tone="error" message={error} />}
+      <Alert tone="info" message={t("subDevBillingNote")} />
 
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-2.5">
@@ -163,16 +167,14 @@ export function SubscriptionPlanTab() {
                   ))}
                 </ul>
               </div>
-
               <Button
                 variant={
                   isCurrent ? "soft" : tier.popular ? "primary" : "secondary"
                 }
                 size="md"
                 fullWidth
-                disabled={isCurrent || Boolean(busyTier)}
-                loading={busyTier === tier.id}
-                onClick={() => handleSelectPlan(tier.id)}
+                disabled={isCurrent}
+                onClick={() => setPendingTier(tier)}
                 className="rounded-full"
               >
                 {isCurrent ? t("subActiveBtn") : t("subUpgradeBtn")}
@@ -181,6 +183,18 @@ export function SubscriptionPlanTab() {
           );
         })}
       </div>
+
+      <ConfirmModal
+        open={Boolean(pendingTier)}
+        onClose={() => setPendingTier(null)}
+        onConfirm={confirmPlanSwitch}
+        tone="warning"
+        title={`${t("subConfirmTitle")} ${pendingTier?.name || ""}?`}
+        description={t("subConfirmDesc")}
+        confirmLabel={t("subUpgradeBtn")}
+        cancelLabel={t("cancel")}
+        loading={saving}
+      />
     </div>
   );
 };

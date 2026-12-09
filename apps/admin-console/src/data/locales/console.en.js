@@ -139,4 +139,59 @@ export const consoleEn = Object.freeze({
   staffRevokeDesc:
     "Deleting this staff member will immediately terminate all their active devices.",
   staffRevokeConfirm: "Remove Staff",
+  subDevBillingNote:
+    "Demo/Dev Mode: Plan switches update the subscription tier immediately. In production, upgrades finalize after verified payment gateway webhooks.",
+  subConfirmTitle: "Switch plan to",
+  subConfirmDesc:
+    "Your store's subscription tier and feature gates will update immediately.",
+  kycPageTitle: "4-Lock Biometric KYC",
+  kycPageSub:
+    "Verify your merchant identity with encrypted CNIC documents, live Red/Blue flash liveness, and settlement IBAN.",
+  kycTabIdentity: "CNIC & Docs",
+  kycTabLiveness: "Live Flash Camera",
+  kycTabBank: "Settlement Bank",
+  kycPendingTitle: "Verification Required",
+  kycPendingDesc:
+    "Complete all 3 steps to activate full payout and enterprise gateway limits.",
+  kycReviewTitle: "Under Compliance Review",
+  kycReviewDesc:
+    "Your encrypted KYC dossier is locked and queued for compliance approval.",
+  kycVerifiedTitle: "Merchant Verified",
+  kycVerifiedDesc:
+    "Your store passed 4-Lock biometric verification and is fully active.",
+  kycRejectedTitle: "Action Required — Resubmit KYC",
+  kycRejectedDesc:
+    "Please review the rejection reason below and submit updated verification details.",
+  kycStep1Title: "National Identity (CNIC) & Private Uploads",
+  kycStep1Sub:
+    "Documents upload directly to an encrypted private Cloudflare R2 vault.",
+  kycCnicLabel: "CNIC Number",
+  kycExpiryLabel: "CNIC Expiry Date",
+  kycFrontLabel: "CNIC Front Photo",
+  kycBackLabel: "CNIC Back Photo",
+  kycStep2Title: "Live Red/Blue Flash Liveness Challenge",
+  kycStep2Sub:
+    "Prevents spoofing by measuring live screen color reflection on your face.",
+  kycCameraHint:
+    "Position your face in good lighting, then open your live camera.",
+  kycOpenCameraBtn: "Open Live Camera",
+  kycRetakeBtn: "Retake Liveness Check",
+  kycStartFlashBtn: "Start Red/Blue Flash Check",
+  kycStartingSession: "Initializing 10-minute cryptographic KYC session...",
+  kycHoldStill: "Hold still — capturing reflection",
+  kycUploadingSelfie: "Uploading live selfie to private R2 vault...",
+  kycLivenessDone: "Live liveness proof captured",
+  kycCompleteLivenessFirst:
+    "Please complete the Live Flash Camera verification first.",
+  kycStep3Title: "Encrypted Settlement Bank Details",
+  kycStep3Sub: "IBAN and CNIC numbers are encrypted at rest with AES-256-GCM.",
+  kycVaultNote:
+    "Your IBAN is stored in an isolated AES-256-GCM vault and never shared publicly.",
+  kycBankName: "Bank Name",
+  kycAccountTitle: "Account Title",
+  kycIbanLabel: "IBAN Number",
+  kycBackBtn: "Back",
+  kycNextBtn: "Continue",
+  kycSubmitBtn: "Submit Encrypted KYC",
+  kycSubmittedTitle: "KYC Submitted",
 });

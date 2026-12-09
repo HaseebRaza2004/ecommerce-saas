@@ -284,3 +284,6 @@ body {
 *::-webkit-scrollbar-thumb:hover {
   background-color: var(--brand);
 }
+
+.no-scrollbar { scrollbar-width: none; }
+.no-scrollbar::-webkit-scrollbar { display: none; }

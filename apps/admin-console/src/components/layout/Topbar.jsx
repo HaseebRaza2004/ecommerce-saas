@@ -13,6 +13,7 @@ function resolvePageKey(pathname) {
   if (pathname.startsWith("/staff")) return "navStaff";
   if (pathname.startsWith("/settings")) return "navSettings";
   if (pathname.startsWith("/security/sessions")) return "navDevices";
+  if (pathname.startsWith("/kyc")) return "navKyc";
   return "navDashboard";
 }
 

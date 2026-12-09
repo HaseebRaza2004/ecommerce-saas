@@ -51,7 +51,7 @@ export const NAV_GROUPS = Object.freeze([
         href: "/kyc",
         icon: "ScanFace",
         roles: OWNERS,
-        ready: false,
+        ready: true,
         stepTag: "Step 3B",
       },
     ],

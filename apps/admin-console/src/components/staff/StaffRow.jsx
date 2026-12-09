@@ -13,13 +13,13 @@ export function StaffRow({ member, onDelete }) {
     .toUpperCase();
 
   return (
-    <div className="flex flex-col gap-3 px-4 py-3.5 transition-colors hover:bg-surface-subtle/50 sm:flex-row sm:items-center sm:justify-between sm:px-5">
-      <div className="flex min-w-0 items-center gap-3.5 text-start">
+    <div className="flex items-center justify-between gap-3 px-4 py-3.5 transition-colors hover:bg-surface-subtle/50 sm:px-5">
+      <div className="flex min-w-0 flex-1 items-center gap-3 text-start">
         <div className="flex size-9.5 shrink-0 items-center justify-center rounded-xl bg-brand-soft text-xs font-semibold text-brand">
           {initials}
         </div>
-        <div className="min-w-0 space-y-0.5">
-          <div className="flex flex-wrap items-center gap-2">
+        <div className="min-w-0 flex-1 space-y-0.5">
+          <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
             <p className="truncate text-sm font-medium text-ink">
               {member.name}
             </p>
@@ -27,9 +27,13 @@ export function StaffRow({ member, onDelete }) {
               {t(ROLE_LABEL_KEYS[member.role] || "roleManager")}
             </StatusPill>
           </div>
-          <div className="flex flex-wrap items-center gap-x-3.5 gap-y-1 text-xs text-muted">
-            <span className="inline-flex items-center gap-1" dir="ltr">
-              <Mail className="size-3 shrink-0" /> {member.email}
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-xs text-muted">
+            <span
+              className="inline-flex max-w-full items-center gap-1 truncate"
+              dir="ltr"
+            >
+              <Mail className="size-3 shrink-0" />
+              <span className="truncate">{member.email}</span>
             </span>
             {member.phone && (
               <span
@@ -48,7 +52,7 @@ export function StaffRow({ member, onDelete }) {
         size="iconSm"
         onClick={() => onDelete(member)}
         aria-label="Remove staff"
-        className="self-end hover:text-danger sm:self-center"
+        className="shrink-0 hover:text-danger"
       >
         <Trash2 className="size-4" />
       </Button>

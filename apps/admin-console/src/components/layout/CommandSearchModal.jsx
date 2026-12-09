@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import {
   CornerDownLeft,
   LayoutDashboard,
+  ScanFace,
   Search,
   Settings,
   Store,
@@ -58,6 +59,15 @@ function CommandSearchDialog({ onClose }) {
         meta: t("settingsSub"),
         href: "/settings",
         icon: Settings,
+      },
+      {
+        id: "kyc",
+        section: "top",
+        code: "KY",
+        label: t("navKyc"),
+        meta: t("kycPageSub"),
+        href: "/kyc",
+        icon: ScanFace,
       },
     ],
     [t],

@@ -134,4 +134,57 @@ export const consoleUr = Object.freeze({
   staffRevokeDesc:
     "اس اسٹاف ممبر کو حذف کرنے پر ان کی تمام ڈیوائسز فوری لاگ آؤٹ ہو جائیں گی۔",
   staffRevokeConfirm: "اسٹاف حذف کریں",
+  subDevBillingNote:
+    "ڈیو موڈ: ٹیسٹنگ کے لیے پلان فوری اپڈیٹ ہوتا ہے۔ پروڈکشن میں ادائیگی کی تصدیق (Webhook) کے بعد پلان اپگریڈ ہوگا۔",
+  subConfirmTitle: "پلان تبدیل کریں:",
+  subConfirmDesc:
+    "آپ کے اسٹور کا پلان اور فیچر لمٹس فوری طور پر اپڈیٹ ہو جائیں گے۔",
+  kycPageTitle: "4-لاک بایومیٹرک KYC",
+  kycPageSub:
+    "خفیہ شناختی کارڈ اپلوڈ، لائیو ریڈ/بلو فلیش کیمرہ چیلنج، اور بینک IBAN کے ذریعے اکاؤنٹ کی تصدیق کریں۔",
+  kycTabIdentity: "شناختی کارڈ",
+  kycTabLiveness: "لائیو فلیش کیمرہ",
+  kycTabBank: "بینک تفصیلات",
+  kycPendingTitle: "تصدیق درکار ہے",
+  kycPendingDesc: "مکمل پیمنٹ اور سیٹلمنٹ فیچرز کے لیے تینوں مراحل مکمل کریں۔",
+  kycReviewTitle: "جائزہ جاری ہے",
+  kycReviewDesc:
+    "آپ کی خفیہ KYC درخواست موصول ہو چکی ہے اور کمپلائنس ٹیم کے پاس زیر جائزہ ہے۔",
+  kycVerifiedTitle: "مرچنٹ تصدیق شدہ",
+  kycVerifiedDesc:
+    "آپ کا اسٹور 4-لاک بایومیٹرک تصدیق کامیابی سے مکمل کر چکا ہے۔",
+  kycRejectedTitle: "دوبارہ جمع کروائیں",
+  kycRejectedDesc:
+    "نیچے دی گئی وجہ دیکھیں اور درست تفصیلات دوبارہ جمع کروائیں۔",
+  kycStep1Title: "قومی شناختی کارڈ (CNIC) اور پرائیویٹ اپلوڈ",
+  kycStep1Sub:
+    "تصاویر براہ راست خفیہ پرائیویٹ Cloudflare R2 والٹ میں اپلوڈ ہوتی ہیں۔",
+  kycCnicLabel: "شناختی کارڈ نمبر",
+  kycExpiryLabel: "میعاد ختم ہونے کی تاریخ",
+  kycFrontLabel: "شناختی کارڈ فرنٹ تصویر",
+  kycBackLabel: "شناختی کارڈ بیک تصویر",
+  kycStep2Title: "لائیو ریڈ/بلو فلیش لائیونس چیلنج",
+  kycStep2Sub:
+    "چہرے پر اسکرین کے رنگوں کے انعکاس کی پیمائش کر کے فراڈ کو روکتا ہے۔",
+  kycCameraHint: "مناسب روشنی میں چہرہ سامنے رکھیں اور لائیو کیمرہ کھولیں۔",
+  kycOpenCameraBtn: "لائیو کیمرہ کھولیں",
+  kycRetakeBtn: "دوبارہ کیمرہ چیک کریں",
+  kycStartFlashBtn: "ریڈ/بلو فلیش چیک شروع کریں",
+  kycStartingSession: "10 منٹ کا محفوظ KYC سیشن شروع ہو رہا ہے...",
+  kycHoldStill: "ہلیں مت — لائیو انعکاس ریکارڈ ہو رہا ہے",
+  kycUploadingSelfie: "لائیو سیلفی پرائیویٹ R2 والٹ میں اپلوڈ ہو رہی ہے...",
+  kycLivenessDone: "لائیو لائیونس تصدیق مکمل ہو گئی",
+  kycCompleteLivenessFirst: "براہ کرم پہلے لائیو فلیش کیمرہ چیک مکمل کریں۔",
+  kycStep3Title: "خفیہ سیٹلمنٹ بینک تفصیلات",
+  kycStep3Sub:
+    "IBAN اور CNIC کو AES-256-GCM انکرپشن کے ساتھ محفوظ کیا جاتا ہے۔",
+  kycVaultNote:
+    "آپ کا IBAN الگ خفیہ والٹ میں محفوظ رہتا ہے اور کہیں ظاہر نہیں ہوتا۔",
+  kycBankName: "بینک کا نام",
+  kycAccountTitle: "اکاؤنٹ ٹائٹل",
+  kycIbanLabel: "IBAN نمبر",
+  kycBackBtn: "واپس",
+  kycNextBtn: "جاری رکھیں",
+  kycSubmitBtn: "خفیہ KYC جمع کروائیں",
+  kycSubmittedTitle: "KYC جمع ہو گئی",
 });
