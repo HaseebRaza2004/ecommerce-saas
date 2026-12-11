@@ -48,11 +48,37 @@ export const resolveMerchantIdentityService = async (data) => {
         throw new AppError("Invalid email/phone or password.", 401);
     }
 
-    if (validAccounts.length > 1) {
-      return await createStoreSelectionSession(validAccounts);
+    // Filter out blocked staff / suspended stores AFTER provider/password verification
+    const activeAccounts = validAccounts.filter(
+      (c) => c.is_active && !c.is_store_suspended,
+    );
+
+    if (activeAccounts.length === 0) {
+      const blockedStaff = validAccounts.find(
+        (c) => c.staff_id && !c.is_active,
+      );
+      if (blockedStaff) {
+        throw new AppError(
+          "Your account has been blocked from accessing the Admin Console. Please contact your store owner or manager.",
+          403,
+        );
+      }
+      throw new AppError(
+        "Your store account is currently suspended. Please contact support.",
+        403,
+      );
     }
 
-    const { password: _, ...safeAccount } = validAccounts[0];
+    if (activeAccounts.length > 1) {
+      return await createStoreSelectionSession(activeAccounts);
+    }
+
+    const {
+      password: _,
+      is_active,
+      is_store_suspended,
+      ...safeAccount
+    } = activeAccounts[0];
 
     if (!safeAccount.staff_id && phone && !safeAccount.phone) {
       await db

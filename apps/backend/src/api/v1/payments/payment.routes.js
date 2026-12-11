@@ -7,6 +7,7 @@ import {
   getCheckoutOptions,
   getCurrencyQuote,
 } from "./payment.controller.js";
+import { requirePermission } from "../../../core/middlewares/permission.guard.js";
 
 const router = Router();
 
@@ -28,6 +29,7 @@ router.get(
 router.put(
   "/config",
   requireAuth,
+  requirePermission("payments.manage"),
   rateLimiter(20, 60, "pay_config_save"),
   updatePaymentConfig,
 );

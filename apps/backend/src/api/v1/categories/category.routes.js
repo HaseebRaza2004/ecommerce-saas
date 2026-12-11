@@ -8,6 +8,7 @@ import {
   updateCategory,
 } from "./category.controller.js";
 import { resolveTenant } from "../../../core/middlewares/tenant.guard.js";
+import { requirePermission } from "../../../core/middlewares/permission.guard.js";
 
 const router = Router();
 
@@ -15,6 +16,7 @@ const router = Router();
 router.post(
   "/",
   requireAuth,
+  requirePermission("categories.manage"),
   rateLimiter(30, 60, "cat_create"),
   createCategory,
 );
@@ -24,6 +26,7 @@ router.get("/", resolveTenant, rateLimiter(120, 60, "cat_list"), getCategories);
 router.delete(
   "/:id",
   requireAuth,
+  requirePermission("categories.manage"),
   rateLimiter(20, 60, "cat_delete"),
   deleteCategory,
 );
@@ -31,6 +34,7 @@ router.delete(
 router.put(
   "/:id",
   requireAuth,
+  requirePermission("categories.manage"),
   rateLimiter(30, 60, "cat_update"),
   updateCategory,
 );

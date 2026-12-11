@@ -9,6 +9,7 @@ import {
   getSubscription,
   upgradeSubscription,
 } from "./analytics.controller.js";
+import { requirePermission } from "../../../core/middlewares/permission.guard.js";
 
 const router = Router();
 
@@ -19,6 +20,7 @@ router.get(
   "/dashboard",
   restrictTo("super_merchant", "store_manager"),
   rateLimiter(60, 60, "dash_stats"),
+  requirePermission("analytics.view"), 
   getDashboardStats,
 );
 

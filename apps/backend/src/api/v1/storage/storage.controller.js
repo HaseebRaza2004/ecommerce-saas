@@ -9,6 +9,7 @@ export const createUploadUrl = async (req, res, next) => {
     const result = await generatePresignedUploadService(
       req.merchantId,
       cleanData,
+      req.userRole,
     );
     return sendResponse(res, 201, "Pre-signed upload URL generated.", result);
   } catch (error) {

@@ -7,9 +7,6 @@ import { createStoreSelectionSession } from "./consoleStoreSelect.service.js";
 const DUMMY_HASH =
   "$2b$12$C6UzMDM.H6dfI/f/IKxGhu6P6zP5v8Q2N9w7L3X9q8R5T6U7V8W9a";
 
-/**
- * 🔐 Unified Console Password Login (Owner + SaaS Super Admin + Staff — Zero Domain Needed)
- */
 export const adminLoginService = async ({
   email,
   phone,
@@ -27,25 +24,51 @@ export const adminLoginService = async ({
     throw new AppError("Invalid email/phone or password.", 401);
   }
 
-  const verifiedMatches = [];
+  const passwordMatched = [];
   for (const candidate of candidates) {
     if (
       candidate.password &&
       (await bcrypt.compare(password, candidate.password))
     ) {
-      verifiedMatches.push(candidate);
+      passwordMatched.push(candidate);
     }
   }
 
-  if (verifiedMatches.length === 0) {
+  if (passwordMatched.length === 0) {
     throw new AppError("Invalid email/phone or password.", 401);
   }
 
-  if (verifiedMatches.length > 1) {
-    return await createStoreSelectionSession(verifiedMatches);
+  // Filter out blocked staff / suspended stores AFTER password verification
+  const activeMatches = passwordMatched.filter(
+    (c) => c.is_active && !c.is_store_suspended,
+  );
+
+  if (activeMatches.length === 0) {
+    const blockedStaff = passwordMatched.find(
+      (c) => c.staff_id && !c.is_active,
+    );
+    if (blockedStaff) {
+      throw new AppError(
+        "Your account has been blocked from accessing the Admin Console. Please contact your store owner or manager.",
+        403,
+      );
+    }
+    throw new AppError(
+      "Your store account is currently suspended. Please contact support.",
+      403,
+    );
   }
 
-  const { password: _, ...safeAccount } = verifiedMatches[0];
+  if (activeMatches.length > 1) {
+    return await createStoreSelectionSession(activeMatches);
+  }
+
+  const {
+    password: _,
+    is_active,
+    is_store_suspended,
+    ...safeAccount
+  } = activeMatches[0];
   syncDomainCache(safeAccount.domain_url, {
     merchant_id: safeAccount.merchant_id,
     store_name: safeAccount.store_name,

@@ -9,6 +9,7 @@ import {
   getZones,
   calculateShipping,
 } from "./logistics.controller.js";
+import { requirePermission } from "../../../core/middlewares/permission.guard.js";
 
 const router = Router();
 
@@ -24,12 +25,14 @@ router.post(
 router.post(
   "/couriers",
   requireAuth,
+  requirePermission("logistics.manage"),
   rateLimiter(20, 60, "courier_create"),
   createCourier,
 );
 router.get(
   "/couriers",
   requireAuth,
+  requirePermission("logistics.manage"),
   rateLimiter(60, 60, "courier_list"),
   getCouriers,
 );
@@ -37,9 +40,16 @@ router.get(
 router.post(
   "/zones",
   requireAuth,
+  requirePermission("logistics.manage"),
   rateLimiter(20, 60, "zone_create"),
   createZone,
 );
-router.get("/zones", requireAuth, rateLimiter(60, 60, "zone_list"), getZones);
+router.get(
+  "/zones",
+  requireAuth,
+  requirePermission("logistics.manage"),
+  rateLimiter(60, 60, "zone_list"),
+  getZones,
+);
 
 export default router;

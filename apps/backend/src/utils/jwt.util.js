@@ -1,11 +1,10 @@
 import jwt from "jsonwebtoken";
 import crypto from "crypto";
 import { createDeviceSession } from "../core/security/sessionManager.service.js";
+import { resolveEffectivePermissions } from "../core/security/permissions.registry.js";
 import { extractClientIp } from "./ip.util.js";
 
-/**
- * 🛡️ Issue Access JWT (15m) + Rotatable Refresh Token (7d) for Owner, SaaS Admin, or Staff
- */
+// Issue Access JWT (15m) + Rotatable Refresh Token (7d) for Owner, SaaS Admin, or Staff
 export const sendTokenResponse = async (
   account,
   statusCode,
@@ -73,6 +72,7 @@ export const sendTokenResponse = async (
       store_name: account.store_name,
       domain_url: account.domain_url,
       status: account.status,
+      permissions: account.permissions || resolveEffectivePermissions(role),
       session_id: sessionId,
     },
   });

@@ -5,6 +5,7 @@ import {
   boolean,
   timestamp,
   index,
+  jsonb,
 } from "drizzle-orm/pg-core";
 import { merchants } from "./tenant.js";
 import { staffRoleEnum } from "./enums.js";
@@ -22,6 +23,7 @@ export const staffMembers = pgTable(
     password: varchar("password", { length: 255 }).notNull(), // Bcrypt Hashed
     role: staffRoleEnum("role").notNull().default("cashier"), // super_merchant, store_manager, cashier, delivery_rider
     branchId: uuid("branch_id"), 
+    permissions: jsonb("permissions").notNull().default({}),
     isActive: boolean("is_active").notNull().default(true),
     createdAt: timestamp("created_at").defaultNow().notNull(),
   },

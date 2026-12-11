@@ -4,6 +4,7 @@ import {
   normalizeEmailCanonical,
   normalizePhoneE164,
 } from "../../../../../utils/identityNormalizer.util.js";
+import { resolveEffectivePermissions } from "../../../../../core/security/permissions.registry.js";
 
 const { merchants, staffMembers } = schema;
 
@@ -29,9 +30,6 @@ const isPlatformSuperAdmin = (email, phone) => {
   );
 };
 
-/**
- * 🔍 Zero-Domain Console Identity Resolver (Owner + SaaS Super Admin + Staff in 1 Parallel Hop)
- */
 export const resolveConsoleAccountService = async ({
   email,
   phone,
@@ -65,6 +63,7 @@ export const resolveConsoleAccountService = async ({
         password: staffMembers.password,
         role: staffMembers.role,
         branchId: staffMembers.branchId,
+        permissions: staffMembers.permissions,
         isActive: staffMembers.isActive,
         storeName: merchants.storeName,
         domainUrl: merchants.domainUrl,
@@ -79,7 +78,6 @@ export const resolveConsoleAccountService = async ({
   const candidates = [];
 
   for (const m of merchantRows) {
-    if (m.status === "suspended") continue;
     const role = isPlatformSuperAdmin(m.email, m.phone)
       ? "saas_super_admin"
       : "super_merchant";
@@ -88,6 +86,9 @@ export const resolveConsoleAccountService = async ({
       merchant_id: m.id,
       staff_id: null,
       role,
+      permissions: resolveEffectivePermissions(role),
+      is_active: m.status !== "suspended",
+      is_store_suspended: m.status === "suspended",
       name: m.storeName,
       email: m.email,
       phone: m.phone,
@@ -100,12 +101,14 @@ export const resolveConsoleAccountService = async ({
   }
 
   for (const s of staffRows) {
-    if (!s.isActive || s.storeStatus === "suspended") continue;
     candidates.push({
       actor_id: s.staffId,
       merchant_id: s.merchantId,
       staff_id: s.staffId,
       role: s.role,
+      permissions: resolveEffectivePermissions(s.role, s.permissions),
+      is_active: Boolean(s.isActive),
+      is_store_suspended: s.storeStatus === "suspended",
       name: s.name,
       email: s.email,
       phone: s.phone,

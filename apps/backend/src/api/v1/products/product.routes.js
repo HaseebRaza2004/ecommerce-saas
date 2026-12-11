@@ -9,6 +9,7 @@ import {
   deleteProduct,
   updateProduct,
 } from "./product.controller.js";
+import { requirePermission } from "../../../core/middlewares/permission.guard.js";
 
 const router = Router();
 
@@ -25,18 +26,21 @@ router.get(
 router.post(
   "/",
   requireAuth,
+  requirePermission("products.manage"),
   rateLimiter(30, 60, "prod_create"),
   createProduct,
 );
 router.delete(
   "/:id",
   requireAuth,
+  requirePermission("products.manage"),
   rateLimiter(20, 60, "prod_delete"),
   deleteProduct,
 );
 router.put(
   "/:id",
   requireAuth,
+  requirePermission("products.manage"),
   rateLimiter(30, 60, "prod_update"),
   updateProduct,
 );

@@ -2,12 +2,11 @@ import { and, eq } from "drizzle-orm";
 import { db, schema } from "../../../../../config/db.client.js";
 import { AppError } from "../../../../../core/errors/AppError.js";
 import { getOrSetTenantCache } from "../../../../../core/redis/stampedeCache.service.js";
+import { resolveEffectivePermissions } from "../../../../../core/security/permissions.registry.js";
 
 const { merchants, staffMembers } = schema;
 
-/**
- * 👤 Fetch Logged-In Console Profile (Supports Owner, SaaS Super Admin & Live Staff Check)
- */
+// Fetch Logged-In Console Profile (Supports Owner, SaaS Super Admin & Live Staff Check)
 export const getAdminProfileService = async (
   merchantId,
   staffId = null,
@@ -28,6 +27,7 @@ export const getAdminProfileService = async (
             role: staffMembers.role,
             branch_id: staffMembers.branchId,
             is_active: staffMembers.isActive,
+            permissions: staffMembers.permissions,
             store_name: merchants.storeName,
             domain_url: merchants.domainUrl,
             status: merchants.status,
@@ -43,13 +43,32 @@ export const getAdminProfileService = async (
           .limit(1);
 
         const staff = rows[0];
-        if (!staff || !staff.is_active || staff.status === "suspended") {
+        if (!staff) {
           throw new AppError(
             "Staff account is deactivated or store is suspended.",
             403,
           );
         }
-        return staff;
+        if (!staff.is_active) {
+          throw new AppError(
+            "Your account has been blocked from accessing the Admin Console. Please contact your store owner or manager.",
+            403,
+          );
+        }
+        if (staff.status === "suspended") {
+          throw new AppError(
+            "Your store account is currently suspended. Please contact support.",
+            403,
+          );
+        }
+
+        return {
+          ...staff,
+          permissions: resolveEffectivePermissions(
+            staff.role,
+            staff.permissions,
+          ),
+        };
       },
       900,
     );
@@ -78,7 +97,13 @@ export const getAdminProfileService = async (
       if (!rows[0] || rows[0].status === "suspended") {
         throw new AppError("Merchant store not found or suspended.", 404);
       }
-      return { ...rows[0], staff_id: null, name: rows[0].store_name, role };
+      return {
+        ...rows[0],
+        staff_id: null,
+        name: rows[0].store_name,
+        role,
+        permissions: resolveEffectivePermissions(role),
+      };
     },
     900,
   );

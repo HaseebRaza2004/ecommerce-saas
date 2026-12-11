@@ -7,6 +7,7 @@ import {
   updateTheme,
   updatePolicies,
 } from "./storefront.controller.js";
+import { requirePermission } from "../../../core/middlewares/permission.guard.js";
 
 const router = Router();
 
@@ -19,12 +20,14 @@ router.get(
 router.put(
   "/theme",
   requireAuth,
+  requirePermission("storefront.manage"),
   rateLimiter(20, 60, "store_theme_put"),
   updateTheme,
 );
 router.put(
   "/policies",
   requireAuth,
+  requirePermission("storefront.manage"),
   rateLimiter(20, 60, "store_policy_put"),
   updatePolicies,
 );

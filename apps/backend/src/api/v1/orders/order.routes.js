@@ -9,10 +9,11 @@ import {
   verifyOrderDelivery,
   updateOrderStatus,
 } from "./order.controller.js";
+import { requirePermission } from "../../../core/middlewares/permission.guard.js";
 
 const router = Router();
 
-// 🌐 Public Storefront Checkout & Live Order Lookup
+//  Public Storefront Checkout & Live Order Lookup
 router.post(
   "/checkout",
   resolveTenant,
@@ -26,22 +27,25 @@ router.get(
   trackOrderPublic,
 );
 
-// 🔐 Admin Console & Rider Delivery Handshake Routes
+//  Admin Console & Rider Delivery Handshake Routes
 router.get(
   "/",
   requireAuth,
+  requirePermission("orders.view"),
   rateLimiter(60, 60, "order_admin_list"),
   getMerchantOrders,
 );
 router.post(
   "/:id/verify-delivery",
   requireAuth,
+  requirePermission("orders.verify_delivery"),
   rateLimiter(20, 60, "order_delivery_pin"),
   verifyOrderDelivery,
 );
 router.put(
   "/:id/status",
   requireAuth,
+  requirePermission("orders.manage"),
   rateLimiter(30, 60, "order_status_put"),
   updateOrderStatus,
 );

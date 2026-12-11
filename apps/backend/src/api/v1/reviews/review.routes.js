@@ -8,6 +8,7 @@ import {
   replyToReview,
   deleteReview,
 } from "./review.controller.js";
+import { requirePermission } from "../../../core/middlewares/permission.guard.js";
 
 const router = Router();
 
@@ -29,12 +30,14 @@ router.post(
 router.put(
   "/:id/reply",
   requireAuth,
+  requirePermission("reviews.manage"),
   rateLimiter(20, 60, "rev_reply"),
   replyToReview,
 );
 router.delete(
   "/:id",
   requireAuth,
+  requirePermission("reviews.manage"),
   rateLimiter(20, 60, "rev_delete"),
   deleteReview,
 );
