@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { Plus, RefreshCw } from "lucide-react";
 import { staffService } from "@/services/staff.service";
+import { useAuth } from "@/context/AuthContext";
 import { useLocale } from "@/context/LocaleContext";
 import { useToast } from "@/context/ToastContext";
 import { PageHeader } from "@/components/ui/PageHeader";
@@ -13,26 +14,37 @@ import { Alert } from "@/components/ui/Alert";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { ConfirmModal } from "@/components/ui/ConfirmModal";
 import { StaffRow } from "@/components/staff/StaffRow";
-import { AddStaffDrawer } from "@/components/staff/AddStaffDrawer";
+import { StaffFormDrawer } from "@/components/staff/StaffFormDrawer";
 
 export function StaffManager() {
+  const { isOwner, can } = useAuth();
   const { t } = useLocale();
   const { showToast } = useToast();
+
   const [staff, setStaff] = useState([]);
+  const [roleDefaultsMap, setRoleDefaultsMap] = useState({});
   const [filter, setFilter] = useState("all");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-  const [drawerOpen, setDrawerOpen] = useState(false);
+  const [drawerState, setDrawerState] = useState({ open: false, member: null });
+  const [targetBlock, setTargetBlock] = useState(null);
   const [targetDelete, setTargetDelete] = useState(null);
-  const [deleting, setDeleting] = useState(false);
+  const [actionBusy, setActionBusy] = useState(false);
 
   useEffect(() => {
     const controller = new AbortController();
-    staffService
-      .list(controller.signal)
-      .then((data) => {
-        if (!controller.signal.aborted)
-          setStaff(Array.isArray(data) ? data : data?.staff || []);
+    Promise.all([
+      staffService.list(controller.signal),
+      isOwner
+        ? staffService
+            .getPermissionsCatalog(controller.signal)
+            .catch(() => null)
+        : Promise.resolve(null),
+    ])
+      .then(([listData, catalog]) => {
+        if (controller.signal.aborted) return;
+        setStaff(Array.isArray(listData) ? listData : listData?.staff || []);
+        if (catalog?.role_defaults) setRoleDefaultsMap(catalog.role_defaults);
       })
       .catch((err) => {
         if (!controller.signal.aborted && err?.name !== "AbortError")
@@ -42,7 +54,7 @@ export function StaffManager() {
         if (!controller.signal.aborted) setLoading(false);
       });
     return () => controller.abort();
-  }, []);
+  }, [isOwner]);
 
   const reload = async () => {
     setLoading(true);
@@ -57,27 +69,58 @@ export function StaffManager() {
     }
   };
 
+  const handleConfirmBlock = async () => {
+    if (!targetBlock) return;
+    const nextActive = targetBlock.isActive === false;
+    setActionBusy(true);
+    try {
+      const res = await staffService.updateStatus(targetBlock.id, nextActive);
+      setStaff((prev) =>
+        prev.map((m) =>
+          m.id === targetBlock.id ? { ...m, isActive: nextActive } : m,
+        ),
+      );
+      setTargetBlock(null);
+      showToast({
+        title: nextActive ? t("staffUnblockBtn") : t("staffBlockBtn"),
+        message: nextActive
+          ? "Portal access restored."
+          : `Blocked (${res?.revoked_devices_count ?? 0} device session(s) killed).`,
+        tone: nextActive ? "success" : "warning",
+      });
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setActionBusy(false);
+    }
+  };
+
   const handleConfirmDelete = async () => {
     if (!targetDelete) return;
-    setDeleting(true);
+    setActionBusy(true);
     try {
       await staffService.remove(targetDelete.id);
       setStaff((prev) => prev.filter((item) => item.id !== targetDelete.id));
       setTargetDelete(null);
       showToast({
         title: t("staffRevokeConfirm"),
-        message: "Staff account and active sessions revoked.",
+        message: "Staff account and sessions removed.",
         tone: "warning",
       });
     } catch (err) {
       setError(err.message);
     } finally {
-      setDeleting(false);
+      setActionBusy(false);
     }
   };
 
   const visible =
-    filter === "all" ? staff : staff.filter((m) => m.role === filter);
+    filter === "all"
+      ? staff
+      : filter === "blocked"
+        ? staff.filter((m) => m.isActive === false)
+        : staff.filter((m) => m.role === filter);
+
   const tabs = [
     { id: "all", label: t("staffAllTab"), count: staff.length },
     {
@@ -95,7 +138,14 @@ export function StaffManager() {
       label: t("roleRider"),
       count: staff.filter((m) => m.role === "delivery_rider").length,
     },
+    {
+      id: "blocked",
+      label: t("statusBlocked"),
+      count: staff.filter((m) => m.isActive === false).length,
+    },
   ];
+
+  const isBlocking = targetBlock?.isActive !== false;
 
   return (
     <div className="animate-fade-in space-y-6">
@@ -116,15 +166,17 @@ export function StaffManager() {
               />
               <span>{t("refresh")}</span>
             </Button>
-            <Button
-              variant="primary"
-              size="sm"
-              onClick={() => setDrawerOpen(true)}
-              className="rounded-full px-4"
-            >
-              <Plus className="size-3.5" />
-              <span>{t("staffAddBtn")}</span>
-            </Button>
+            {can("staff.create") && (
+              <Button
+                variant="primary"
+                size="sm"
+                onClick={() => setDrawerState({ open: true, member: null })}
+                className="rounded-full px-4"
+              >
+                <Plus className="size-3.5" />
+                <span>{t("staffAddBtn")}</span>
+              </Button>
+            )}
           </>
         }
       />
@@ -148,6 +200,8 @@ export function StaffManager() {
               <StaffRow
                 key={member.id}
                 member={member}
+                onEdit={(m) => setDrawerState({ open: true, member: m })}
+                onToggleBlock={setTargetBlock}
                 onDelete={setTargetDelete}
               />
             ))}
@@ -155,11 +209,26 @@ export function StaffManager() {
         )}
       </Card>
 
-      <AddStaffDrawer
-        open={drawerOpen}
-        onClose={() => setDrawerOpen(false)}
-        onCreated={reload}
+      <StaffFormDrawer
+        open={drawerState.open}
+        member={drawerState.member}
+        roleDefaultsMap={roleDefaultsMap}
+        onClose={() => setDrawerState({ open: false, member: null })}
+        onSaved={reload}
       />
+
+      <ConfirmModal
+        open={Boolean(targetBlock)}
+        onClose={() => setTargetBlock(null)}
+        onConfirm={handleConfirmBlock}
+        tone={isBlocking ? "danger" : "warning"}
+        title={isBlocking ? t("staffBlockTitle") : t("staffUnblockTitle")}
+        description={isBlocking ? t("staffBlockDesc") : t("staffUnblockDesc")}
+        confirmLabel={isBlocking ? t("staffBlockBtn") : t("staffUnblockBtn")}
+        cancelLabel={t("cancel")}
+        loading={actionBusy}
+      />
+
       <ConfirmModal
         open={Boolean(targetDelete)}
         onClose={() => setTargetDelete(null)}
@@ -168,7 +237,7 @@ export function StaffManager() {
         description={t("staffRevokeDesc")}
         confirmLabel={t("staffRevokeConfirm")}
         cancelLabel={t("cancel")}
-        loading={deleting}
+        loading={actionBusy}
       />
     </div>
   );

@@ -14,16 +14,6 @@ export const ROLE_LABELS = Object.freeze({
   delivery_rider: "Delivery Rider",
 });
 
-const ALL = [
-  "saas_super_admin",
-  "super_merchant",
-  "store_manager",
-  "cashier",
-  "delivery_rider",
-];
-const OWNERS = ["saas_super_admin", "super_merchant"];
-const MANAGERS = ["saas_super_admin", "super_merchant", "store_manager"];
-
 export const NAV_GROUPS = Object.freeze([
   {
     id: "overview",
@@ -34,7 +24,6 @@ export const NAV_GROUPS = Object.freeze([
         labelKey: "navDashboard",
         href: "/dashboard",
         icon: "LayoutDashboard",
-        roles: ALL,
         ready: true,
       },
       {
@@ -42,7 +31,7 @@ export const NAV_GROUPS = Object.freeze([
         labelKey: "navStorefront",
         href: "/storefront",
         icon: "Store",
-        roles: MANAGERS,
+        permissions: ["storefront.manage"],
         ready: true,
       },
       {
@@ -50,9 +39,8 @@ export const NAV_GROUPS = Object.freeze([
         labelKey: "navKyc",
         href: "/kyc",
         icon: "ScanFace",
-        roles: OWNERS,
+        ownerOnly: true,
         ready: true,
-        stepTag: "Step 3B",
       },
     ],
   },
@@ -65,16 +53,15 @@ export const NAV_GROUPS = Object.freeze([
         labelKey: "navCatalog",
         href: "/products",
         icon: "Package",
-        roles: MANAGERS,
-        ready: false,
-        stepTag: "Step 4",
+        permissions: ["products.manage", "promotions.manage"],
+        ready: true,
       },
       {
         id: "orders",
         labelKey: "navOrders",
         href: "/orders",
         icon: "ShoppingBag",
-        roles: ALL,
+        permissions: ["orders.view", "orders.verify_delivery"],
         ready: false,
         stepTag: "Step 5",
       },
@@ -83,7 +70,7 @@ export const NAV_GROUPS = Object.freeze([
         labelKey: "navPayments",
         href: "/payments",
         icon: "CreditCard",
-        roles: OWNERS,
+        permissions: ["logistics.manage", "payments.manage"],
         ready: false,
         stepTag: "Step 5",
       },
@@ -98,7 +85,7 @@ export const NAV_GROUPS = Object.freeze([
         labelKey: "navStaff",
         href: "/staff",
         icon: "Users",
-        roles: OWNERS,
+        permissions: ["staff.view"],
         ready: true,
       },
       {
@@ -106,17 +93,21 @@ export const NAV_GROUPS = Object.freeze([
         labelKey: "navSettings",
         href: "/settings",
         icon: "Settings",
-        roles: ALL,
         ready: true,
       },
     ],
   },
 ]);
 
-export function filterNavByRole(role) {
-  const safeRole = role || "super_merchant";
+export function filterNavByAccess({ isOwner, can }) {
   return NAV_GROUPS.map((group) => ({
     ...group,
-    items: group.items.filter((item) => item.roles.includes(safeRole)),
+    items: group.items.filter((item) => {
+      if (item.ownerOnly) return Boolean(isOwner);
+      if (Array.isArray(item.permissions) && item.permissions.length > 0) {
+        return typeof can === "function" ? can(...item.permissions) : false;
+      }
+      return true;
+    }),
   })).filter((group) => group.items.length > 0);
 };

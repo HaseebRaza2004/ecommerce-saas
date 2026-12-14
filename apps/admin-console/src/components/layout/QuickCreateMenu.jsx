@@ -2,12 +2,14 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Plus, Settings, Store, Users } from "lucide-react";
+import { Package, Plus, Settings, Store, Users } from "lucide-react";
+import { useAuth } from "@/context/AuthContext";
 import { useLocale } from "@/context/LocaleContext";
 import { Button } from "@/components/ui/Button";
 
 export function QuickCreateMenu() {
   const router = useRouter();
+  const { can } = useAuth();
   const { t } = useLocale();
   const rootRef = useRef(null);
   const [open, setOpen] = useState(false);
@@ -30,14 +32,20 @@ export function QuickCreateMenu() {
   }, [open]);
 
   const actions = [
-    {
+    can("products.manage", "promotions.manage") && {
+      label: t("navCatalog"),
+      meta: t("catHubSub"),
+      href: "/products",
+      icon: Package,
+    },
+    can("storefront.manage") && {
       label: t("navStorefront"),
       meta: t("sfSub"),
       href: "/storefront",
       icon: Store,
     },
-    {
-      label: t("staffAddBtn"),
+    can("staff.view") && {
+      label: t("navStaff"),
       meta: t("staffSub"),
       href: "/staff",
       icon: Users,
@@ -48,7 +56,7 @@ export function QuickCreateMenu() {
       href: "/settings",
       icon: Settings,
     },
-  ];
+  ].filter(Boolean);
 
   return (
     <div ref={rootRef} className="relative">

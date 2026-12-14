@@ -14,6 +14,7 @@ function resolvePageKey(pathname) {
   if (pathname.startsWith("/settings")) return "navSettings";
   if (pathname.startsWith("/security/sessions")) return "navDevices";
   if (pathname.startsWith("/kyc")) return "navKyc";
+  if (pathname.startsWith("/products")) return "navCatalog";
   return "navDashboard";
 }
 

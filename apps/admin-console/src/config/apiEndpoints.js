@@ -21,7 +21,9 @@ export const API = Object.freeze({
   },
   STAFF: {
     BASE: "/api/v1/staff",
+    PERMISSIONS: "/api/v1/staff/permissions",
     BY_ID: (id) => `/api/v1/staff/${encodeURIComponent(id)}`,
+    STATUS: (id) => `/api/v1/staff/${encodeURIComponent(id)}/status`,
   },
   ANALYTICS: {
     DASHBOARD: "/api/v1/analytics/dashboard",

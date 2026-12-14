@@ -12,16 +12,10 @@ import { DashboardKpiGrid } from "@/components/dashboard/DashboardKpiGrid";
 import { OrderPipelineCard } from "@/components/dashboard/OrderPipelineCard";
 import { WorkspaceIdentityCard } from "@/components/dashboard/WorkspaceIdentityCard";
 
-const ANALYTICS_ROLES = new Set([
-  "saas_super_admin",
-  "super_merchant",
-  "store_manager",
-]);
-
 export function DashboardOverview() {
-  const { user, role } = useAuth();
+  const { user, role, can } = useAuth();
   const { locale, t } = useLocale();
-  const canViewStats = ANALYTICS_ROLES.has(role || "super_merchant");
+  const canViewStats = can("analytics.view");
 
   const [stats, setStats] = useState(null);
   const [loading, setLoading] = useState(canViewStats);

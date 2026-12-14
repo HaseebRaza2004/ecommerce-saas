@@ -55,6 +55,14 @@ export function AuthProvider({ children }) {
     };
   }, []);
 
+  const isOwner = role === "super_merchant" || role === "saas_super_admin";
+  const permissions = user?.permissions || {};
+  const can = (...keys) => {
+    if (isOwner) return true;
+    if (keys.length === 0) return true;
+    return keys.some((k) => permissions[k] === true);
+  };
+
   const login = async (creds) => finalizeResult(await authService.login(creds));
   const registerMerchant = async (data) =>
     finalizeResult(await authService.registerMerchant(data));
@@ -84,6 +92,9 @@ export function AuthProvider({ children }) {
       value={{
         user,
         role,
+        isOwner,
+        permissions,
+        can,
         status,
         isAuthenticated: status === "authenticated",
         login,
@@ -99,7 +110,7 @@ export function AuthProvider({ children }) {
       {children}
     </AuthContext.Provider>
   );
-}
+};
 
 export function useAuth() {
   const ctx = useContext(AuthContext);

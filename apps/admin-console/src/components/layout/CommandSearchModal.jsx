@@ -6,12 +6,14 @@ import { useRouter } from "next/navigation";
 import {
   CornerDownLeft,
   LayoutDashboard,
+  Package,
   ScanFace,
   Search,
   Settings,
   Store,
   Users,
 } from "lucide-react";
+import { useAuth } from "@/context/AuthContext";
 import { useLocale } from "@/context/LocaleContext";
 import { Input } from "@/components/ui/Input";
 import { Button } from "@/components/ui/Button";
@@ -19,58 +21,75 @@ import { SearchResultRow } from "@/components/layout/SearchResultRow";
 
 function CommandSearchDialog({ onClose }) {
   const router = useRouter();
+  const { isOwner, can } = useAuth();
   const { t } = useLocale();
   const [query, setQuery] = useState("");
   const [activeIdx, setActiveIdx] = useState(0);
 
   const items = useMemo(
-    () => [
-      {
-        id: "dash",
-        section: "top",
-        code: "DB",
-        label: t("navDashboard"),
-        meta: t("workspaceSub"),
-        href: "/dashboard",
-        icon: LayoutDashboard,
-      },
-      {
-        id: "sf",
-        section: "top",
-        code: "SF",
-        label: t("navStorefront"),
-        meta: t("sfSub"),
-        href: "/storefront",
-        icon: Store,
-      },
-      {
-        id: "staff",
-        section: "top",
-        code: "ST",
-        label: t("navStaff"),
-        meta: t("staffSub"),
-        href: "/staff",
-        icon: Users,
-      },
-      {
-        id: "set",
-        section: "goto",
-        label: t("navSettings"),
-        meta: t("settingsSub"),
-        href: "/settings",
-        icon: Settings,
-      },
-      {
-        id: "kyc",
-        section: "top",
-        code: "KY",
-        label: t("navKyc"),
-        meta: t("kycPageSub"),
-        href: "/kyc",
-        icon: ScanFace,
-      },
-    ],
-    [t],
+    () =>
+      [
+        {
+          id: "dash",
+          section: "top",
+          code: "DB",
+          label: t("navDashboard"),
+          meta: t("workspaceSub"),
+          href: "/dashboard",
+          icon: LayoutDashboard,
+          allow: true,
+        },
+        {
+          id: "cat",
+          section: "top",
+          code: "PR",
+          label: t("navCatalog"),
+          meta: t("catHubSub"),
+          href: "/products",
+          icon: Package,
+          allow: can("products.manage", "promotions.manage"),
+        },
+        {
+          id: "sf",
+          section: "top",
+          code: "SF",
+          label: t("navStorefront"),
+          meta: t("sfSub"),
+          href: "/storefront",
+          icon: Store,
+          allow: can("storefront.manage"),
+        },
+        {
+          id: "kyc",
+          section: "top",
+          code: "KY",
+          label: t("navKyc"),
+          meta: t("kycPageSub"),
+          href: "/kyc",
+          icon: ScanFace,
+          allow: isOwner,
+        },
+        {
+          id: "staff",
+          section: "top",
+          code: "ST",
+          label: t("navStaff"),
+          meta: t("staffSub"),
+          href: "/staff",
+          icon: Users,
+          allow: can("staff.view"),
+        },
+        {
+          id: "set",
+          section: "goto",
+          label: t("navSettings"),
+          meta: t("settingsSub"),
+          href: "/settings",
+          icon: Settings,
+          allow: true,
+        },
+      ].filter((item) => item.allow),
+    [t, can, isOwner],
   );
 
   const q = query.trim().toLowerCase();

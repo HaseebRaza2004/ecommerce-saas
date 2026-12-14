@@ -17,7 +17,10 @@ import {
   X,
 } from "lucide-react";
 import { BRAND_CONFIG } from "@/config/brand.config";
-import { filterNavByRole, ROLE_LABEL_KEYS } from "@/config/navigation.registry";
+import {
+  filterNavByAccess,
+  ROLE_LABEL_KEYS,
+} from "@/config/navigation.registry";
 import { useAuth } from "@/context/AuthContext";
 import { useLocale } from "@/context/LocaleContext";
 import { useToast } from "@/context/ToastContext";
@@ -43,10 +46,10 @@ export function SidebarContent({
 }) {
   const pathname = usePathname();
   const router = useRouter();
-  const { role, user, logout } = useAuth();
+  const { role, isOwner, can, user, logout } = useAuth();
   const { t } = useLocale();
   const { showToast } = useToast();
-  const groups = filterNavByRole(role);
+  const groups = filterNavByAccess({ isOwner, can });
 
   const isCompact = !isMobile && collapsed;
   const storeLabel = user?.storeName || user?.store_name || t("consoleBadge");
