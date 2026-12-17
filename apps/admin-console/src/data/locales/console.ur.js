@@ -302,4 +302,42 @@ export const consoleUr = Object.freeze({
   revDeleteTitle: "غیر تصدیق شدہ ریویو حذف کریں؟",
   revDeleteDesc:
     "تصدیق شدہ خریداروں کے ریویوز No-Review-Gating پالیسی کے تحت محفوظ ہیں، صرف غیر تصدیق شدہ اسپام حذف ہو سکتا ہے۔",
+  opsPageTitle: "شپنگ اور پیمنٹ والٹ",
+  opsPageSub:
+    "خفیہ BYOK پیمنٹ گیٹ ویز، بینک/راست QR، کوریئرز اور علاقائی شپنگ زونز سیٹ کریں۔",
+  opsVaultTab: "پیمنٹ والٹ",
+  opsCouriersTab: "کوریئرز",
+  opsZonesTab: "شپنگ زونز",
+  opsAddCourier: "کوریئر جوڑیں",
+  opsCourierSub:
+    "مقامی یا عالمی کوریئرز کو AES-256 انکرپٹڈ API کیز کے ساتھ منسلک کریں۔",
+  opsCourierProvider: "کوریئر کمپنی",
+  opsCourierName: "ڈسپلے نام",
+  opsEncryptedCreds: "خفیہ API تفصیلات",
+  opsPickupWarehouse: "گودام / پک اپ پتہ",
+  opsAutoPickup: "آٹو کوریئر پک اپ",
+  opsAutoPickupDesc: "آرڈر تیار ہوتے ہی خودکار پک اپ ریکویسٹ بھیجیں۔",
+  opsCouriersEmpty: "ابھی کوئی کوریئر منسلک نہیں کیا گیا۔",
+  opsAddZone: "شپنگ زون شامل کریں",
+  opsZoneSub: "ممالک یا شہروں کے لیے فلیٹ، وزن یا فری شپنگ کے اصول سیٹ کریں۔",
+  opsZoneName: "زون کا نام",
+  opsNeedCourierFirst: "زون بنانے سے پہلے کم از کم ایک کوریئر منسلک کریں۔",
+  opsZonesEmpty: "ابھی کوئی علاقائی شپنگ زون سیٹ نہیں کیا گیا۔",
+  opsSimTitle: "لائیو شپنگ ریٹ کیلکولیٹر",
+  opsSimBtn: "حساب لگائیں",
+  opsVaultWriteOnlyNote:
+    "رائٹ اونلی سیکیورٹی: محفوظ کی گئی خفیہ API کیز AES-256-GCM سے انکرپٹ ہوتی ہیں اور دوبارہ ظاہر نہیں ہوتیں؛ ٹیسٹ کیز بلاک ہیں۔",
+  opsBankQrTitle: "فوری بینک ٹرانسفر اور راست QR",
+  opsEnableBankQr: "بینک / راست QR فعال کریں",
+  opsEnableBankQrDesc:
+    "بغیر کسی گیٹ وے فیس کے براہ راست اپنے بینک میں ادائیگی وصول کریں۔",
+  opsGatewayTitle: "کارڈ پیمنٹ گیٹ وے (BYOK)",
+  opsWalletsTitle: "موبائل والٹس",
+  opsCodTitle: "اسمارٹ کیش آن ڈیلیوری (COD)",
+  opsEnableCod: "کیش آن ڈیلیوری فعال کریں (صرف مقامی)",
+  opsEnableCodDesc: "بیرون ملک آرڈرز پر COD خودکار طور پر بند رہتا ہے۔",
+  opsAdvanceCod: "COD کے لیے ایڈوانس ڈیلیوری فیس لازمی",
+  opsAdvanceCodDesc:
+    "جعلی آرڈرز سے بچنے کے لیے ڈیلیوری چارجز پہلے آن لائن وصول کریں۔",
+  opsSaveVault: "انکرپٹ اور محفوظ کریں",
 });

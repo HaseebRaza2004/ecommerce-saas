@@ -315,4 +315,47 @@ export const consoleEn = Object.freeze({
   revDeleteTitle: "Delete Unverified Review?",
   revDeleteDesc:
     "Verified buyer reviews are protected under No-Review-Gating. Only unverified spam can be removed.",
+  opsPageTitle: "Logistics & Payments",
+  opsPageSub:
+    "Configure BYOK encrypted payment gateways, Bank/Raast QR, couriers, and regional shipping zones.",
+  opsVaultTab: "Payment Vault",
+  opsCouriersTab: "Couriers",
+  opsZonesTab: "Shipping Zones",
+  opsAddCourier: "Connect Courier",
+  opsCourierSub:
+    "Connect global or local couriers with AES-256 encrypted API credentials.",
+  opsCourierProvider: "Courier Provider",
+  opsCourierName: "Display Name",
+  opsEncryptedCreds: "Encrypted API Credentials",
+  opsPickupWarehouse: "Warehouse Pickup Address",
+  opsAutoPickup: "Auto-Trigger Courier Pickup",
+  opsAutoPickupDesc:
+    "Automatically request pickup when an order is marked ready.",
+  opsCouriersEmpty:
+    "No couriers connected yet. Add In-House Fleet or a courier API.",
+  opsAddZone: "Add Shipping Zone",
+  opsZoneSub:
+    "Map countries or cities to flat-rate, weight-based, or free shipping rules.",
+  opsZoneName: "Zone Name",
+  opsNeedCourierFirst:
+    "Connect at least one courier in the Couriers tab before adding a zone.",
+  opsZonesEmpty: "No regional shipping zones configured yet.",
+  opsSimTitle: "Live Shipping Rate Simulator",
+  opsSimBtn: "Calculate",
+  opsVaultWriteOnlyNote:
+    "Write-Only Security: Saved secret API keys are encrypted with AES-256-GCM and never displayed back. Sandbox/test keys are blocked.",
+  opsBankQrTitle: "Instant Bank Transfer & Raast QR",
+  opsEnableBankQr: "Enable Instant Bank / Raast QR",
+  opsEnableBankQrDesc:
+    "Let local buyers pay directly into your bank with zero gateway fees.",
+  opsGatewayTitle: "Card Payment Gateway (BYOK)",
+  opsWalletsTitle: "Mobile Wallets",
+  opsCodTitle: "Smart Geofenced Cash on Delivery",
+  opsEnableCod: "Enable Cash on Delivery (Local PK Only)",
+  opsEnableCodDesc:
+    "International visitors are automatically restricted to prepaid checkout.",
+  opsAdvanceCod: "Require Advance Delivery Fee for COD",
+  opsAdvanceCodDesc:
+    "Prevent fake COD orders by collecting shipping fee online upfront.",
+  opsSaveVault: "Encrypt & Save Vault",
 });

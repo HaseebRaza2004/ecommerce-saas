@@ -30,7 +30,7 @@ export function Sidebar({
   return (
     <>
       <aside
-        className={`hidden shrink-0 transition-[width] duration-250 ease-out md:block ${collapsed ? "w-[84px]" : "w-[252px]"}`}
+        className={`hidden shrink-0 transition-[width] duration-250 ease-out md:block ${collapsed ? "w-21" : "w-63"}`}
       >
         <div className="sticky top-0 h-screen p-3 pe-0">
           <SidebarContent

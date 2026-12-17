@@ -43,7 +43,7 @@ export function CatalogHub() {
       canProducts
         ? catalogService.getCategories(controller.signal)
         : Promise.resolve(null),
-      canProducts
+      canProducts || canReviews
         ? catalogService.getProducts(
             { page: 1, limit: 50, categoryId: categoryFilter },
             controller.signal,
@@ -56,7 +56,12 @@ export function CatalogHub() {
       .then(([catRes, prodRes, promoRes]) => {
         if (controller.signal.aborted) return;
         if (catRes) setCategoriesTree(catRes.tree || []);
-        if (prodRes) setProducts(prodRes.items || []);
+        if (prodRes)
+          setProducts(
+            Array.isArray(prodRes)
+              ? prodRes
+              : prodRes.items || prodRes.products || [],
+          );
         if (promoRes)
           setPromotions(
             Array.isArray(promoRes) ? promoRes : promoRes.items || [],
@@ -71,7 +76,7 @@ export function CatalogHub() {
         if (!controller.signal.aborted) setLoading(false);
       });
     return () => controller.abort();
-  }, [canProducts, canPromos, categoryFilter, reloadTick]);
+  }, [canProducts, canReviews, canPromos, categoryFilter, reloadTick]);
 
   const triggerReload = () => {
     setLoading(true);
@@ -154,7 +159,7 @@ export function CatalogHub() {
             <PromotionsTab promotions={promotions} onReload={triggerReload} />
           )}
           {tab === "reviews" && canReviews && (
-            <ReviewsTab products="{products}" />
+            <ReviewsTab products={products} />
           )}
         </>
       )}

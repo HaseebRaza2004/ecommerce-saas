@@ -13,6 +13,7 @@ import {
   ShoppingBag,
   Store,
   Users,
+  CreditCard,
 } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 import { useLocale } from "@/context/LocaleContext";
@@ -99,6 +100,16 @@ export function CommandSearchModal({ open, onClose }) {
           href: "/settings",
           icon: Settings,
           allow: true,
+        },
+        {
+          id: "pay",
+          section: "top",
+          code: "LP",
+          label: t("navPayments"),
+          meta: t("opsPageSub"),
+          href: "/payments",
+          icon: CreditCard,
+          allow: can("payments.manage", "logistics.manage"),
         },
       ].filter((i) => i.allow),
     [t, can, isOwner],

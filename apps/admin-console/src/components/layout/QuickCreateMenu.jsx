@@ -9,6 +9,7 @@ import {
   Store,
   Users,
   ShoppingBag,
+  CreditCard,
 } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 import { useLocale } from "@/context/LocaleContext";
@@ -39,6 +40,12 @@ export function QuickCreateMenu() {
   }, [open]);
 
   const actions = [
+    can("payments.manage", "logistics.manage") && {
+      label: t("navPayments"),
+      meta: t("opsPageSub"),
+      href: "/payments",
+      icon: CreditCard,
+    },
     can("orders.view", "orders.verify_delivery") && {
       label: t("navOrders"),
       meta: t("ordPageSub"),
@@ -120,4 +127,4 @@ export function QuickCreateMenu() {
       )}
     </div>
   );
-};
+}

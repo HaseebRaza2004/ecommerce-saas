@@ -17,18 +17,18 @@ import { ConfirmModal } from "@/components/ui/ConfirmModal";
 export function ReviewsTab({ products = [] }) {
   const { t } = useLocale();
   const { showToast } = useToast();
-
+  const safeProducts = Array.isArray(products) ? products : [];
   const [selectedProductId, setSelectedProductId] = useState(
-    products[0]?.id || "",
+    safeProducts[0]?.id || "",
   );
   const [summary, setSummary] = useState(null);
-  const [loading, setLoading] = useState(Boolean(products[0]?.id));
+  const [loading, setLoading] = useState(Boolean(safeProducts[0]?.id));
   const [replyDrafts, setReplyDrafts] = useState({});
   const [busyId, setBusyId] = useState("");
   const [deleteTarget, setDeleteTarget] = useState(null);
   const [error, setError] = useState("");
 
-  const activeId = selectedProductId || products[0]?.id || "";
+  const activeId = selectedProductId || safeProducts[0]?.id || "";
 
   useEffect(() => {
     if (!activeId) return undefined;
@@ -98,7 +98,7 @@ export function ReviewsTab({ products = [] }) {
     }
   };
 
-  const productOptions = products.map((p) => ({ value: p.id, label: p.title }));
+  const productOptions = safeProducts.map((p) => ({ value: p.id, label: p.title }));
   const reviews = summary?.reviews || [];
 
   return (
