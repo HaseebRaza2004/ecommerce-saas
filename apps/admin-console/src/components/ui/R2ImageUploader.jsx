@@ -2,23 +2,36 @@
 
 import { useEffect, useRef, useState } from "react";
 import { ImagePlus, Loader2, Lock, Trash2 } from "lucide-react";
-import { uploadImageToR2 } from "@/services/storage.service";
+import {
+  resolveUploadCategory,
+  STORAGE_UPLOAD_RULES,
+  uploadImageToR2,
+} from "@/services/storage.service";
 import { Button } from "@/components/ui/Button";
 
 export function R2ImageUploader({
   label,
   value = "",
   onChange,
+  category,
   folder = "banners",
   bucketType = "public",
   returnField = "publicUrl",
-  hint = "WebP, PNG, JPG, or AVIF up to 5 MB.",
+  hint,
 }) {
   const inputRef = useRef(null);
   const previewRef = useRef("");
   const [localPreview, setLocalPreview] = useState("");
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState("");
+
+  const resolvedCategory = resolveUploadCategory({
+    category,
+    folder,
+    bucketType,
+  });
+  const rule = STORAGE_UPLOAD_RULES[resolvedCategory];
+  const isPrivate = resolvedCategory === "kyc_document";
 
   useEffect(
     () => () => {
@@ -42,9 +55,11 @@ export function R2ImageUploader({
     setError("");
     setUploading(true);
     try {
-      const result = await uploadImageToR2(file, { folder, bucketType });
+      const result = await uploadImageToR2(file, {
+        category: resolvedCategory,
+      });
       clearPreview();
-      if (bucketType === "private") {
+      if (isPrivate) {
         const blobUrl = URL.createObjectURL(file);
         previewRef.current = blobUrl;
         setLocalPreview(blobUrl);
@@ -59,7 +74,7 @@ export function R2ImageUploader({
     }
   };
 
-  const previewSrc = bucketType === "private" ? localPreview : value;
+  const previewSrc = isPrivate ? localPreview : value;
 
   return (
     <div className="space-y-1.5 text-start">
@@ -67,7 +82,7 @@ export function R2ImageUploader({
       <input
         ref={inputRef}
         type="file"
-        accept="image/webp,image/jpeg,image/png,image/avif"
+        accept={rule.mimes.join(",")}
         onChange={handleFile}
         className="hidden"
       />
@@ -84,7 +99,7 @@ export function R2ImageUploader({
           <div className="flex size-12 shrink-0 items-center justify-center rounded-lg bg-surface text-muted">
             {uploading ? (
               <Loader2 className="size-4 animate-spin text-brand" />
-            ) : value && bucketType === "private" ? (
+            ) : value && isPrivate ? (
               <Lock className="size-4 text-success" />
             ) : (
               <ImagePlus className="size-4" />
@@ -97,12 +112,12 @@ export function R2ImageUploader({
             {uploading
               ? "Uploading to Cloudflare R2..."
               : value
-                ? bucketType === "private"
+                ? isPrivate
                   ? "Encrypted private upload ready"
                   : "Image uploaded"
                 : "No image selected"}
           </p>
-          <p className="truncate text-[11px] text-muted">{hint}</p>
+          <p className="truncate text-[11px] text-muted">{hint || rule.hint}</p>
         </div>
 
         <div className="flex shrink-0 items-center gap-1.5">

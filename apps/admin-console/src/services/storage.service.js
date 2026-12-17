@@ -2,37 +2,56 @@ import { API } from "@/config/apiEndpoints";
 import { apiRequest } from "@/lib/apiClient";
 import { ApiError } from "@/lib/apiError";
 
-const ALLOWED_TYPES = new Set([
-  "image/webp",
-  "image/jpeg",
-  "image/png",
-  "image/avif",
-]);
-const MAX_BYTES = 5 * 1024 * 1024;
+export const STORAGE_UPLOAD_RULES = Object.freeze({
+  product_image: {
+    maxBytes: 5 * 1024 * 1024,
+    mimes: ["image/webp", "image/jpeg", "image/png", "image/avif"],
+    hint: "WebP, PNG, JPG, or AVIF up to 5 MB.",
+  },
+  store_asset: {
+    maxBytes: 3 * 1024 * 1024,
+    mimes: ["image/webp", "image/jpeg", "image/png"],
+    hint: "WebP, PNG, or JPG up to 3 MB.",
+  },
+  kyc_document: {
+    maxBytes: 5 * 1024 * 1024,
+    mimes: ["image/webp", "image/jpeg", "image/png"],
+    hint: "WebP, PNG, or JPG up to 5 MB.",
+  },
+});
 
-export async function uploadImageToR2(
-  file,
-  { folder = "banners", bucketType = "public" } = {},
-) {
+export function resolveUploadCategory({ category, folder, bucketType } = {}) {
+  if (category && STORAGE_UPLOAD_RULES[category]) return category;
+  const isPrivate = String(bucketType || "").toLowerCase() === "private";
+  const cleanFolder = String(folder || "").toLowerCase();
+  if (isPrivate || cleanFolder.startsWith("kyc")) return "kyc_document";
+  if (cleanFolder === "products") return "product_image";
+  return "store_asset";
+}
+
+export async function uploadImageToR2(file, options = {}) {
   if (!file) throw new ApiError("Please select an image file.", 400);
-  if (!ALLOWED_TYPES.has(file.type)) {
+
+  const category = resolveUploadCategory(options);
+  const rule = STORAGE_UPLOAD_RULES[category];
+
+  if (!rule.mimes.includes(file.type)) {
     throw new ApiError(
-      "Only WebP, JPEG, PNG, or AVIF images are allowed.",
+      `Unsupported file type (${file.type || "unknown"}). ${rule.hint}`,
       415,
     );
   }
-  if (file.size > MAX_BYTES) {
-    throw new ApiError("Image must be 5 MB or smaller.", 413);
+  if (file.size <= 0 || file.size > rule.maxBytes) {
+    const maxMb = Math.round(rule.maxBytes / (1024 * 1024));
+    throw new ApiError(`Image must be ${maxMb} MB or smaller.`, 413);
   }
 
   const presign = await apiRequest(API.STORAGE.PRESIGN_UPLOAD, {
     method: "POST",
     body: {
-      fileName: file.name,
-      contentType: file.type,
+      category,
+      mimeType: file.type,
       fileSizeBytes: file.size,
-      bucketType,
-      folder,
     },
   });
 
@@ -48,13 +67,13 @@ export async function uploadImageToR2(
 
   if (!putRes.ok) {
     throw new ApiError(
-      "Cloud storage upload failed. Check R2 CORS settings.",
+      "Cloud storage upload failed. Check R2 bucket CORS settings.",
       putRes.status,
     );
   }
 
   return {
     objectKey: presign.object_key,
-    publicUrl: presign.public_cdn_url || "",
+    publicUrl: presign.file_url || presign.public_cdn_url || "",
   };
 };
