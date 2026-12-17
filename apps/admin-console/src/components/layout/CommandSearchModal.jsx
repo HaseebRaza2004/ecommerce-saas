@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useRouter } from "next/navigation";
 import {
@@ -10,19 +10,23 @@ import {
   ScanFace,
   Search,
   Settings,
+  ShoppingBag,
   Store,
   Users,
 } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 import { useLocale } from "@/context/LocaleContext";
+import { useIsClient } from "@/hooks/useIsClient";
 import { Input } from "@/components/ui/Input";
 import { Button } from "@/components/ui/Button";
 import { SearchResultRow } from "@/components/layout/SearchResultRow";
 
-function CommandSearchDialog({ onClose }) {
+export function CommandSearchModal({ open, onClose }) {
   const router = useRouter();
   const { isOwner, can } = useAuth();
   const { t } = useLocale();
+  const isClient = useIsClient();
+  const inputRef = useRef(null);
   const [query, setQuery] = useState("");
   const [activeIdx, setActiveIdx] = useState(0);
 
@@ -40,6 +44,16 @@ function CommandSearchDialog({ onClose }) {
           allow: true,
         },
         {
+          id: "ord",
+          section: "top",
+          code: "OR",
+          label: t("navOrders"),
+          meta: t("ordPageSub"),
+          href: "/orders",
+          icon: ShoppingBag,
+          allow: can("orders.view", "orders.verify_delivery"),
+        },
+        {
           id: "cat",
           section: "top",
           code: "PR",
@@ -47,7 +61,7 @@ function CommandSearchDialog({ onClose }) {
           meta: t("catHubSub"),
           href: "/products",
           icon: Package,
-          allow: can("products.manage", "promotions.manage"),
+          allow: can("products.manage", "promotions.manage", "reviews.manage"),
         },
         {
           id: "sf",
@@ -61,8 +75,7 @@ function CommandSearchDialog({ onClose }) {
         },
         {
           id: "kyc",
-          section: "top",
-          code: "KY",
+          section: "goto",
           label: t("navKyc"),
           meta: t("kycPageSub"),
           href: "/kyc",
@@ -71,8 +84,7 @@ function CommandSearchDialog({ onClose }) {
         },
         {
           id: "staff",
-          section: "top",
-          code: "ST",
+          section: "goto",
           label: t("navStaff"),
           meta: t("staffSub"),
           href: "/staff",
@@ -88,7 +100,7 @@ function CommandSearchDialog({ onClose }) {
           icon: Settings,
           allow: true,
         },
-      ].filter((item) => item.allow),
+      ].filter((i) => i.allow),
     [t, can, isOwner],
   );
 
@@ -105,15 +117,38 @@ function CommandSearchDialog({ onClose }) {
 
   const safeIdx =
     flatList.length > 0 ? Math.min(activeIdx, flatList.length - 1) : 0;
-  const selectItem = (href) => {
-    router.push(href);
+
+  const closeModal = () => {
+    setQuery("");
+    setActiveIdx(0);
     onClose(false);
   };
 
+  const selectItem = (href) => {
+    router.push(href);
+    closeModal();
+  };
+
+  useEffect(() => {
+    if (open) {
+      const id = window.setTimeout(() => inputRef.current?.focus(), 40);
+      return () => window.clearTimeout(id);
+    }
+    return undefined;
+  }, [open]);
+
   useEffect(() => {
     const onKeyDown = (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        onClose("toggle");
+        return;
+      }
+      if (!open) return;
       if (e.key === "Escape") {
         e.preventDefault();
+        setQuery("");
+        setActiveIdx(0);
         onClose(false);
       } else if (e.key === "ArrowDown" && flatList.length > 0) {
         e.preventDefault();
@@ -124,32 +159,46 @@ function CommandSearchDialog({ onClose }) {
       } else if (e.key === "Enter" && flatList[safeIdx]) {
         e.preventDefault();
         router.push(flatList[safeIdx].href);
+        setQuery("");
+        setActiveIdx(0);
         onClose(false);
       }
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [flatList, safeIdx, router, onClose]);
+  }, [open, flatList, safeIdx, router, onClose]);
 
-  if (typeof document === "undefined") return null;
+  if (!isClient) return null;
 
   return createPortal(
     <div
-      className="fixed inset-0 z-50 flex items-start justify-center p-4 pt-16 sm:pt-20"
       role="dialog"
-      aria-modal="true"
+      aria-modal={open}
+      aria-hidden={!open}
+      inert={!open}
+      className={`fixed inset-0 z-50 flex items-start justify-center p-3 pt-12 transition-opacity duration-200 sm:p-4 sm:pt-20 ${
+        open
+          ? "pointer-events-auto opacity-100"
+          : "pointer-events-none opacity-0"
+      }`}
     >
       <div
         aria-hidden="true"
-        onClick={() => onClose(false)}
-        className="fixed inset-0 bg-black/45 backdrop-blur-[2px]"
+        onClick={closeModal}
+        className={`fixed inset-0 bg-black/50 backdrop-blur-[3px] transition-opacity duration-200 ${open ? "opacity-100" : "opacity-0"}`}
       />
-      <div className="animate-fade-in relative z-10 flex max-h-[75vh] w-full max-w-xl flex-col overflow-hidden rounded-2xl border border-line bg-surface shadow-2xl">
+      <div
+        className={`relative z-10 flex max-h-[78vh] w-full max-w-xl flex-col overflow-hidden rounded-2xl border border-line bg-surface shadow-2xl transition-all duration-220 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+          open
+            ? "translate-y-0 scale-100 opacity-100"
+            : "-translate-y-3 scale-95 opacity-0"
+        }`}
+      >
         <div className="flex items-center gap-3 border-b border-line px-4 py-3.5">
-          <Search className="size-4 shrink-0 text-muted" />
+          <Search className="size-4 shrink-0 text-brand" />
           <Input
+            ref={inputRef}
             variant="ghost"
-            autoFocus
             autoComplete="off"
             value={query}
             onChange={(e) => {
@@ -161,12 +210,13 @@ function CommandSearchDialog({ onClose }) {
           <Button
             variant="secondary"
             size="xs"
-            onClick={() => onClose(false)}
+            onClick={closeModal}
             className="h-6.5 shrink-0 px-2 font-mono text-[11px] text-muted"
           >
             esc
           </Button>
         </div>
+
         <div className="flex-1 space-y-3 overflow-y-auto p-2.5 text-start">
           {flatList.length === 0 ? (
             <p className="py-8 text-center text-xs text-muted">—</p>
@@ -208,6 +258,7 @@ function CommandSearchDialog({ onClose }) {
             </>
           )}
         </div>
+
         <footer className="flex flex-wrap items-center gap-4 border-t border-line bg-surface-subtle/60 px-4 py-2.5 text-[11px] text-muted">
           <span className="inline-flex items-center gap-1.5">
             <kbd className="rounded-md border border-line bg-surface px-1.5 py-0.5 font-mono text-[10px]">
@@ -232,19 +283,4 @@ function CommandSearchDialog({ onClose }) {
     </div>,
     document.body,
   );
-}
-
-export function CommandSearchModal({ open, onClose }) {
-  useEffect(() => {
-    const onShortcut = (e) => {
-      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
-        e.preventDefault();
-        onClose("toggle");
-      }
-    };
-    window.addEventListener("keydown", onShortcut);
-    return () => window.removeEventListener("keydown", onShortcut);
-  }, [onClose]);
-
-  return open ? <CommandSearchDialog onClose={onClose} /> : null;
 };

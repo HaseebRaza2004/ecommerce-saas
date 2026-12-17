@@ -15,10 +15,6 @@ export function DashboardShell({ children }) {
 
   const collapsed = userCollapsed !== null ? userCollapsed : !isDesktopLg;
 
-  const handleToggleCollapse = () => {
-    setUserCollapsed(!collapsed);
-  };
-
   const handleSearchState = (next) => {
     setSearchOpen((prev) => (next === "toggle" ? !prev : Boolean(next)));
   };
@@ -27,22 +23,23 @@ export function DashboardShell({ children }) {
     <div className="console-canvas flex min-h-screen w-full">
       <Sidebar
         collapsed={collapsed}
-        onToggleCollapse={handleToggleCollapse}
+        onToggleCollapse={() => setUserCollapsed(!collapsed)}
         mobileOpen={mobileOpen}
         onCloseMobile={() => setMobileOpen(false)}
       />
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <Topbar
-          onOpenMobileNav={() => setMobileOpen(true)}
-          onOpenSearch={() => setSearchOpen(true)}
-        />
+        <Topbar onOpenSearch={() => setSearchOpen(true)} />
         <main className="mx-auto w-full max-w-7xl flex-1 p-3 pb-24 sm:p-5 md:pb-8">
           {children}
         </main>
       </div>
 
-      <MobileBottomNav onOpenMenu={() => setMobileOpen(true)} />
+      <MobileBottomNav
+        searchOpen={searchOpen}
+        onOpenSearch={() => setSearchOpen(true)}
+        onOpenMenu={() => setMobileOpen(true)}
+      />
       <CommandSearchModal open={searchOpen} onClose={handleSearchState} />
     </div>
   );

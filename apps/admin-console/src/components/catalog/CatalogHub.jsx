@@ -14,12 +14,14 @@ import { Skeleton } from "@/components/ui/Skeleton";
 import { ProductsTab } from "@/components/catalog/ProductsTab";
 import { CategoriesTab } from "@/components/catalog/CategoriesTab";
 import { PromotionsTab } from "@/components/catalog/PromotionsTab";
+import { ReviewsTab } from "@/components/catalog/ReviewsTab";
 
 export function CatalogHub() {
   const { can } = useAuth();
   const { t } = useLocale();
   const canProducts = can("products.manage");
   const canPromos = can("promotions.manage");
+  const canReviews = can("reviews.manage");
 
   const [tab, setTab] = useState(canProducts ? "products" : "promotions");
   const [categoryFilter, setCategoryFilter] = useState("all");
@@ -96,6 +98,7 @@ export function CatalogHub() {
           },
         ]
       : []),
+    ...(canReviews ? [{ id: "reviews", label: t("revTabLabel") }] : []),
   ];
 
   return (
@@ -149,6 +152,9 @@ export function CatalogHub() {
           )}
           {tab === "promotions" && canPromos && (
             <PromotionsTab promotions={promotions} onReload={triggerReload} />
+          )}
+          {tab === "reviews" && canReviews && (
+            <ReviewsTab products="{products}" />
           )}
         </>
       )}

@@ -3,6 +3,7 @@
 import { useEffect } from "react";
 import { createPortal } from "react-dom";
 import { AlertTriangle, X } from "lucide-react";
+import { useIsClient } from "@/hooks/useIsClient";
 import { Button } from "@/components/ui/Button";
 
 export function ConfirmModal({
@@ -16,6 +17,8 @@ export function ConfirmModal({
   tone = "danger",
   loading = false,
 }) {
+  const isClient = useIsClient();
+
   useEffect(() => {
     if (!open) return undefined;
     const onKey = (e) => {
@@ -30,20 +33,32 @@ export function ConfirmModal({
     };
   }, [open, loading, onClose]);
 
-  if (!open || typeof document === "undefined") return null;
+  if (!isClient) return null;
 
   return createPortal(
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4"
       role="dialog"
-      aria-modal="true"
+      aria-modal={open}
+      aria-hidden={!open}
+      inert={!open}
+      className={`fixed inset-0 z-50 flex items-center justify-center p-4 transition-opacity duration-200 ${
+        open
+          ? "pointer-events-auto opacity-100"
+          : "pointer-events-none opacity-0"
+      }`}
     >
       <div
         aria-hidden="true"
         onClick={() => !loading && onClose?.()}
-        className="fixed inset-0 bg-black/45 backdrop-blur-[2px]"
+        className={`fixed inset-0 bg-black/50 backdrop-blur-[3px] transition-opacity duration-200 ${open ? "opacity-100" : "opacity-0"}`}
       />
-      <div className="animate-fade-in relative z-10 w-full max-w-md rounded-2xl border border-line bg-surface p-5 text-start shadow-2xl">
+      <div
+        className={`relative z-10 w-full max-w-md rounded-2xl border border-line bg-surface p-5 text-start shadow-2xl transition-all duration-220 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+          open
+            ? "translate-y-0 scale-100 opacity-100"
+            : "translate-y-2 scale-95 opacity-0"
+        }`}
+      >
         <div className="flex items-start justify-between gap-3">
           <div className="flex items-start gap-3">
             <div

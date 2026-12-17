@@ -2,7 +2,14 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Package, Plus, Settings, Store, Users } from "lucide-react";
+import {
+  Package,
+  Plus,
+  Settings,
+  Store,
+  Users,
+  ShoppingBag,
+} from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 import { useLocale } from "@/context/LocaleContext";
 import { Button } from "@/components/ui/Button";
@@ -32,6 +39,12 @@ export function QuickCreateMenu() {
   }, [open]);
 
   const actions = [
+    can("orders.view", "orders.verify_delivery") && {
+      label: t("navOrders"),
+      meta: t("ordPageSub"),
+      href: "/orders",
+      icon: ShoppingBag,
+    },
     can("products.manage", "promotions.manage") && {
       label: t("navCatalog"),
       meta: t("catHubSub"),

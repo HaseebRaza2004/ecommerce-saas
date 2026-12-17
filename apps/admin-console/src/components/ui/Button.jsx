@@ -16,6 +16,9 @@ const VARIANTS = {
   menuItem:
     "bg-transparent text-ink border-transparent hover:bg-surface-subtle",
   menuItemActive: "bg-brand-soft text-ink border-transparent",
+  tabActive: "bg-brand text-brand-ink border-transparent shadow-sm",
+  tabIdle:
+    "bg-transparent text-muted border-transparent hover:bg-surface/70 hover:text-ink",
   link: "bg-transparent text-muted border-transparent hover:text-ink px-0 h-auto",
 };
 
@@ -52,7 +55,7 @@ export function Button({
     <button
       type={type}
       disabled={disabled || loading}
-      className={`inline-flex cursor-pointer items-center border font-medium transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand disabled:cursor-not-allowed disabled:opacity-60 ${ALIGNS[align] || ALIGNS.center} ${VARIANTS[variant] || VARIANTS.primary} ${variant === "link" ? "" : SIZES[size] || SIZES.md} ${fullWidth ? "w-full" : ""} ${className}`}
+      className={`inline-flex cursor-pointer items-center border font-medium transition-all duration-150 active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand disabled:cursor-not-allowed disabled:opacity-60 disabled:active:scale-100 ${ALIGNS[align] || ALIGNS.center} ${VARIANTS[variant] || VARIANTS.primary} ${variant === "link" ? "" : SIZES[size] || SIZES.md} ${fullWidth ? "w-full" : ""} ${className}`}
       {...props}
     >
       {loading && (
@@ -61,4 +64,4 @@ export function Button({
       {children}
     </button>
   );
-}
+};

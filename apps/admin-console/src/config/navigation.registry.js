@@ -53,7 +53,7 @@ export const NAV_GROUPS = Object.freeze([
         labelKey: "navCatalog",
         href: "/products",
         icon: "Package",
-        permissions: ["products.manage", "promotions.manage"],
+        permissions: ["products.manage", "promotions.manage", "reviews.manage"],
         ready: true,
       },
       {
@@ -62,8 +62,7 @@ export const NAV_GROUPS = Object.freeze([
         href: "/orders",
         icon: "ShoppingBag",
         permissions: ["orders.view", "orders.verify_delivery"],
-        ready: false,
-        stepTag: "Step 5",
+        ready: true,
       },
       {
         id: "payments",
@@ -72,7 +71,7 @@ export const NAV_GROUPS = Object.freeze([
         icon: "CreditCard",
         permissions: ["logistics.manage", "payments.manage"],
         ready: false,
-        stepTag: "Step 5",
+        stepTag: "Step 5B",
       },
     ],
   },

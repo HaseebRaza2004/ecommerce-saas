@@ -2,62 +2,80 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { LayoutDashboard, Menu, Settings, Store } from "lucide-react";
+import {
+  LayoutDashboard,
+  Menu,
+  Package,
+  Search,
+  ShoppingBag,
+} from "lucide-react";
+import { useAuth } from "@/context/AuthContext";
 import { useLocale } from "@/context/LocaleContext";
 import { Button } from "@/components/ui/Button";
 
-export function MobileBottomNav({ onOpenMenu }) {
+export function MobileBottomNav({ searchOpen, onOpenSearch, onOpenMenu }) {
   const pathname = usePathname();
+  const { can } = useAuth();
   const { t } = useLocale();
 
-  const navItems = [
-    {
-      href: "/dashboard",
-      label: t("navDashboard"),
-      Icon: LayoutDashboard,
-      active: pathname === "/dashboard",
-    },
-    {
-      href: "/storefront",
-      label: t("navStorefront"),
-      Icon: Store,
-      active: pathname.startsWith("/storefront"),
-    },
-    {
-      href: "/settings",
-      label: t("navSettings"),
-      Icon: Settings,
-      active:
-        pathname.startsWith("/settings") || pathname.startsWith("/security"),
-    },
-  ];
-
-  const baseCls = (active) =>
-    `flex min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-full px-1 py-2 text-[10px] font-medium transition-all ${
-      active ? "bg-brand text-brand-ink shadow-sm" : "text-muted hover:text-ink"
+  const itemCls = (active) =>
+    `group flex min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-full px-1 py-2 text-[10px] transition-all duration-200 ease-out active:scale-95 ${
+      active
+        ? "scale-[1.03] bg-brand font-semibold text-brand-ink shadow-sm"
+        : "font-medium text-muted hover:bg-surface-subtle/70 hover:text-ink"
     }`;
+
+  const iconCls = (active) =>
+    `size-4 shrink-0 transition-transform duration-200 ${active ? "-translate-y-0.5 scale-105" : "group-hover:-translate-y-0.5"}`;
+
+  const homeActive = pathname === "/dashboard";
+  const ordersActive = pathname.startsWith("/orders");
+  const catalogActive = pathname.startsWith("/products");
 
   return (
     <div className="pointer-events-none fixed inset-x-3 bottom-3 z-30 md:hidden">
       <nav
         aria-label="Mobile navigation"
-        className="pointer-events-auto mx-auto flex max-w-md items-center gap-1 rounded-full border border-line/90 bg-surface/90 p-1.5 shadow-xl backdrop-blur-xl"
+        className="pointer-events-auto mx-auto flex max-w-md items-center gap-1 rounded-full border border-line/90 bg-surface/92 p-1.5 shadow-xl backdrop-blur-xl"
       >
-        {navItems.map(({ href, label, Icon, active }) => (
-          <Link key={href} href={href} className={baseCls(active)}>
-            <Icon className="size-4 shrink-0" />
-            <span className="max-w-full truncate">{label}</span>
+        <Link href="/dashboard" className={itemCls(homeActive)}>
+          <LayoutDashboard className={iconCls(homeActive)} />
+          <span className="truncate">{t("mobHome")}</span>
+        </Link>
+
+        {can("orders.view", "orders.verify_delivery") && (
+          <Link href="/orders" className={itemCls(ordersActive)}>
+            <ShoppingBag className={iconCls(ordersActive)} />
+            <span className="truncate">{t("mobOrders")}</span>
           </Link>
-        ))}
+        )}
+
+        <Button
+          variant="plain"
+          size="auto"
+          onClick={onOpenSearch}
+          aria-label={t("mobSearch")}
+          className={itemCls(searchOpen)}
+        >
+          <Search className={iconCls(searchOpen)} />
+          <span className="truncate">{t("mobSearch")}</span>
+        </Button>
+
+        {can("products.manage", "promotions.manage", "reviews.manage") && (
+          <Link href="/products" className={itemCls(catalogActive)}>
+            <Package className={iconCls(catalogActive)} />
+            <span className="truncate">{t("mobCatalog")}</span>
+          </Link>
+        )}
 
         <Button
           variant="plain"
           size="auto"
           onClick={onOpenMenu}
-          className={baseCls(false)}
+          className={itemCls(false)}
         >
-          <Menu className="size-4 shrink-0" />
-          <span>{t("menuLabel")}</span>
+          <Menu className={iconCls(false)} />
+          <span className="truncate">{t("menuLabel")}</span>
         </Button>
       </nav>
     </div>
