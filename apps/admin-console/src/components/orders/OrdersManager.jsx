@@ -10,10 +10,10 @@ import { Card } from "@/components/ui/Card";
 import { Input } from "@/components/ui/Input";
 import { Button } from "@/components/ui/Button";
 import { Alert } from "@/components/ui/Alert";
-import { Skeleton } from "@/components/ui/Skeleton";
 import { OrderRow } from "@/components/orders/OrderRow";
 import { OrderStatusDrawer } from "@/components/orders/OrderStatusDrawer";
 import { DeliveryPinUnlockModal } from "@/components/orders/DeliveryPinUnlockModal";
+import { ListRowSkeleton } from "@/components/ui/Skeleton";
 
 const ACTIVE_SET = new Set([
   "pending_payment",
@@ -153,8 +153,7 @@ export function OrdersManager() {
       <Card padded={false} className="overflow-hidden">
         {loading ? (
           <div className="space-y-3 p-5">
-            <Skeleton className="h-16 w-full rounded-xl" />
-            <Skeleton className="h-16 w-full rounded-xl" />
+            <ListRowSkeleton rows={8} />
           </div>
         ) : visible.length === 0 ? (
           <p className="p-8 text-center text-xs text-muted">{t("ordEmpty")}</p>

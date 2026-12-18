@@ -80,18 +80,6 @@ export function validateEmailOnly(email) {
     : "Enter a valid email address.";
 }
 
-export function validateWhatsappStep({ phone, otpCode, otpSent }) {
-  const errors = {};
-  if (!E164_RE.test(normalizeE164(phone))) {
-    errors.phone = "Use global E.164 phone format (e.g., +923001234567).";
-  }
-  if (otpSent) {
-    const otpErr = validateOtpCode(otpCode);
-    if (otpErr) errors.otpCode = otpErr;
-  }
-  return errors;
-}
-
 export function validatePasswordReset({ email, otpCode, newPassword }) {
   const errors = {};
   const emailErr = validateEmailOnly(email);

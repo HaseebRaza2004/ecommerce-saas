@@ -10,11 +10,11 @@ import { PageHeader } from "@/components/ui/PageHeader";
 import { SegmentedTabs } from "@/components/ui/SegmentedTabs";
 import { Button } from "@/components/ui/Button";
 import { Alert } from "@/components/ui/Alert";
-import { Skeleton } from "@/components/ui/Skeleton";
 import { ProductsTab } from "@/components/catalog/ProductsTab";
 import { CategoriesTab } from "@/components/catalog/CategoriesTab";
 import { PromotionsTab } from "@/components/catalog/PromotionsTab";
 import { ReviewsTab } from "@/components/catalog/ReviewsTab";
+import {ListRowSkeleton} from "@/components/ui/Skeleton";
 
 export function CatalogHub() {
   const { can } = useAuth();
@@ -132,8 +132,7 @@ export function CatalogHub() {
 
       {loading ? (
         <div className="space-y-3">
-          <Skeleton className="h-16 w-full rounded-2xl" />
-          <Skeleton className="h-16 w-full rounded-2xl" />
+          <ListRowSkeleton rows={8} />
         </div>
       ) : (
         <>

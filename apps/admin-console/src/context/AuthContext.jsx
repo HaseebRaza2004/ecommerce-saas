@@ -102,12 +102,8 @@ export function AuthProvider({ children }) {
   const login = async (creds) => finalizeResult(await authService.login(creds));
   const registerMerchant = async (data) =>
     finalizeResult(await authService.registerMerchant(data));
-  const loginWithOmniAuth = async (data) =>
-    finalizeResult(await authService.omniLogin(data));
   const selectStore = async (data) =>
     finalizeResult(await authService.selectStore(data));
-  const exchangeOAuthCode = async (code) =>
-    finalizeResult(await authService.exchangeOAuthCode(code));
 
   const logout = async () => {
     try {
@@ -135,9 +131,7 @@ export function AuthProvider({ children }) {
         isAuthenticated: status === "authenticated",
         login,
         registerMerchant,
-        loginWithOmniAuth,
         selectStore,
-        exchangeOAuthCode,
         refreshProfile,
         logout,
         logoutAll,

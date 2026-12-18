@@ -1,17 +1,9 @@
 export const AUTH_SHOWCASE_DATA = Object.freeze([
   { icon: "Store", titleKey: "scStoreTitle", descKey: "scStoreDesc" },
+  { icon: "Layers", titleKey: "scCatalogTitle", descKey: "scCatalogDesc" },
+  { icon: "Truck", titleKey: "scSecurityTitle", descKey: "scSecurityDesc" },
   {
-    icon: "PackageCheck",
-    titleKey: "scCatalogTitle",
-    descKey: "scCatalogDesc",
-  },
-  {
-    icon: "ShieldCheck",
-    titleKey: "scSecurityTitle",
-    descKey: "scSecurityDesc",
-  },
-  {
-    icon: "BarChart3",
+    icon: "TrendingUp",
     titleKey: "scAnalyticsTitle",
     descKey: "scAnalyticsDesc",
   },

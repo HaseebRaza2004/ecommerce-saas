@@ -11,10 +11,10 @@ import { SegmentedTabs } from "@/components/ui/SegmentedTabs";
 import { Card } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
 import { Alert } from "@/components/ui/Alert";
-import { Skeleton } from "@/components/ui/Skeleton";
 import { ConfirmModal } from "@/components/ui/ConfirmModal";
 import { StaffRow } from "@/components/staff/StaffRow";
 import { StaffFormDrawer } from "@/components/staff/StaffFormDrawer";
+import { ListRowSkeleton } from "@/components/ui/Skeleton";
 
 export function StaffManager() {
   const { isOwner, can } = useAuth();
@@ -187,8 +187,7 @@ export function StaffManager() {
       <Card padded={false} className="overflow-hidden">
         {loading ? (
           <div className="space-y-3 p-5">
-            <Skeleton className="h-14 w-full rounded-xl" />
-            <Skeleton className="h-14 w-full rounded-xl" />
+            <ListRowSkeleton rows={8} />
           </div>
         ) : visible.length === 0 ? (
           <p className="p-8 text-center text-xs text-muted">
