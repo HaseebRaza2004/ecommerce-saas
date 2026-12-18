@@ -1,19 +1,17 @@
-"use client";
-
-import { useEffect } from "react";
-import { useRouter } from "next/navigation";
-import { useAuth } from "@/context/AuthContext";
+import { Suspense } from "react";
+import { cookies } from "next/headers";
+import { redirect } from "next/navigation";
 import { Skeleton } from "@/components/ui/Skeleton";
 
-export default function EntryPage() {
-  const { status } = useAuth();
-  const router = useRouter();
+export const instant = false;
 
-  useEffect(() => {
-    if (status === "authenticated") router.replace("/dashboard");
-    if (status === "unauthenticated") router.replace("/login");
-  }, [status, router]);
+async function EntryRedirect() {
+  const cookieStore = await cookies();
+  const hasSession = cookieStore.has("jwt") || cookieStore.has("refresh_jwt");
+  redirect(hasSession ? "/dashboard" : "/login");
+}
 
+function EntryFallback() {
   return (
     <div className="flex min-h-screen items-center justify-center bg-canvas p-6">
       <div className="w-full max-w-xs space-y-3 rounded-2xl border border-line bg-surface p-5">
@@ -23,3 +21,11 @@ export default function EntryPage() {
     </div>
   );
 }
+
+export default function EntryPage() {
+  return (
+    <Suspense fallback={<EntryFallback />}>
+      <EntryRedirect />
+    </Suspense>
+  );
+};

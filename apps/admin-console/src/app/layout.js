@@ -25,6 +25,8 @@ export const metadata = {
   robots: { index: false, follow: false },
 };
 
+const THEME_PREPAINT_SCRIPT = `(function(){try{var r=document.documentElement;var t=localStorage.getItem("commercia_ui_theme");if(t==="nordic-teal"||t==="velvet-plum"||t==="titanium-mint")r.dataset.theme=t;var m=localStorage.getItem("commercia_ui_mode");if(m==="dark"||m==="light"){r.dataset.mode=m;r.style.colorScheme=m;}var l=localStorage.getItem("commercia_ui_locale");if(l==="en"||l==="ar"||l==="ur"){r.lang=l;r.dir=l==="en"?"ltr":"rtl";}}catch(e){}})();`;
+
 export default function RootLayout({ children }) {
   return (
     <html
@@ -35,9 +37,12 @@ export default function RootLayout({ children }) {
       suppressHydrationWarning
       className={`${geistSans.variable} ${geistMono.variable} ${notoArabic.variable} h-full antialiased`}
     >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_PREPAINT_SCRIPT }} />
+      </head>
       <body className="flex min-h-full flex-col bg-canvas text-ink">
         <AppProviders>{children}</AppProviders>
       </body>
     </html>
   );
-}
+};

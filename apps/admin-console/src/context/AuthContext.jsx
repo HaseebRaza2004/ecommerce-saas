@@ -5,6 +5,7 @@ import { authService } from "@/services/auth.service";
 import { setUnauthorizedHandler } from "@/lib/apiClient";
 
 const AuthContext = createContext(null);
+const BOOTSTRAP_TIMEOUT_MS = 10000;
 
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
@@ -36,21 +37,56 @@ export function AuthProvider({ children }) {
   };
 
   useEffect(() => {
-    const controller = new AbortController();
+    let disposed = false;
+    let activeController = null;
     setUnauthorizedHandler(clearSession);
 
-    authService
-      .getMe(controller.signal)
-      .then((profile) => {
-        if (!controller.signal.aborted) applyUser(profile);
-      })
-      .catch((err) => {
-        if (!controller.signal.aborted && err?.name !== "AbortError")
-          clearSession();
+    const bootstrapSession = () => {
+      activeController?.abort();
+      const controller = new AbortController();
+      activeController = controller;
+      let timedOut = false;
+
+      const timer = window.setTimeout(() => {
+        timedOut = true;
+        controller.abort();
+      }, BOOTSTRAP_TIMEOUT_MS);
+
+      authService
+        .getMe(controller.signal)
+        .then((profile) => {
+          if (!disposed && !controller.signal.aborted) applyUser(profile);
+        })
+        .catch((err) => {
+          if (disposed) return;
+          if (
+            timedOut ||
+            (!controller.signal.aborted && err?.name !== "AbortError")
+          ) {
+            clearSession();
+          }
+        })
+        .finally(() => window.clearTimeout(timer));
+    };
+
+    const onPageShow = (e) => {
+      if (e.persisted) bootstrapSession();
+    };
+
+    if (document.prerendering) {
+      document.addEventListener("prerenderingchange", bootstrapSession, {
+        once: true,
       });
+    } else {
+      bootstrapSession();
+    }
+    window.addEventListener("pageshow", onPageShow);
 
     return () => {
-      controller.abort();
+      disposed = true;
+      activeController?.abort();
+      document.removeEventListener("prerenderingchange", bootstrapSession);
+      window.removeEventListener("pageshow", onPageShow);
       setUnauthorizedHandler(null);
     };
   }, []);
@@ -110,7 +146,7 @@ export function AuthProvider({ children }) {
       {children}
     </AuthContext.Provider>
   );
-};
+}
 
 export function useAuth() {
   const ctx = useContext(AuthContext);

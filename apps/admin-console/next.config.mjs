@@ -10,6 +10,11 @@ const securityHeaders = [
   },
 ];
 
+const noStoreHeaders = [
+  { key: "Cache-Control", value: "no-store, no-cache, must-revalidate" },
+  { key: "Pragma", value: "no-cache" },
+];
+
 const nextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
@@ -18,7 +23,14 @@ const nextConfig = {
     remotePatterns: [{ protocol: "https", hostname: "**" }],
   },
   async headers() {
-    return [{ source: "/(.*)", headers: securityHeaders }];
+    return [
+      { source: "/(.*)", headers: securityHeaders },
+      {
+        source:
+          "/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|webp|ico)$).*)",
+        headers: noStoreHeaders,
+      },
+    ];
   },
   turbopack: {
     rules: {
