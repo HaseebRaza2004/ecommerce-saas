@@ -1,9 +1,10 @@
 {
   "$schema": "https://turbo.build/schema.json",
-  "pipeline": {
+  "tasks": {
     "build": {
       "dependsOn": ["^build"],
-      "outputs": [".next/**", "!.next/cache/**", "dist/**"]
+      "outputs": [".next/**", "!.next/cache/**", "dist/**"],
+      "env": ["ACTIVE_API_ENV", "API_DEV_URL", "API_PROD_URL", "NEXT_PUBLIC_*"]
     },
     "dev": {
       "cache": false,
