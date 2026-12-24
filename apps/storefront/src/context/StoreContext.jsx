@@ -8,6 +8,7 @@ const StoreContext = createContext(null);
 
 const TRUSTED_PREVIEW_ORIGINS = new Set([
   "https://commercia-admin-console.vercel.app",
+  // "http://localhost:3000",
   "http://localhost:3001",
 ]);
 
@@ -23,6 +24,7 @@ export function StoreProvider({ initialStore, isPreview = false, children }) {
     }
     root.dataset.buttonShape = store.ui.globalStyles.buttonShape;
     root.dataset.inputBorders = store.ui.globalStyles.inputBorders;
+    root.dataset.motion = store.ui.globalStyles.motionPreset;
   }, [store]);
 
   useEffect(() => {
@@ -43,7 +45,7 @@ export function StoreProvider({ initialStore, isPreview = false, children }) {
       {children}
     </StoreContext.Provider>
   );
-};
+}
 
 export function useStore() {
   const ctx = useContext(StoreContext);

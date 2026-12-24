@@ -11,6 +11,7 @@ const VALID_RADII = new Set(["0px", "4px", "8px", "12px", "16px", "9999px"]);
 const VALID_LANGS = new Set(["en", "ar", "ur"]);
 const VALID_BUTTON_SHAPES = new Set(["sharp", "fully_rounded", "ghost"]);
 const VALID_INPUT_BORDERS = new Set(["flat", "rounded", "minimal_bottom_line"]);
+const VALID_MOTIONS = new Set(["minimal", "subtle", "expressive"]);
 
 function safeHex(value, fallback) {
   if (typeof value !== "string") return fallback;
@@ -101,6 +102,9 @@ export function normalizeStoreBootstrap(raw) {
   const inputBorders = VALID_INPUT_BORDERS.has(globalStyles.input_borders)
     ? globalStyles.input_borders
     : "rounded";
+  const motionPreset = VALID_MOTIONS.has(globalStyles.motion_preset)
+    ? globalStyles.motion_preset
+    : "expressive";
 
   return {
     merchantId: raw?.merchant_id || "",
@@ -127,13 +131,20 @@ export function normalizeStoreBootstrap(raw) {
     ui: {
       categoryDisplayStyle:
         ui.categoryDisplayStyle === "text_bar" ? "text_bar" : "visual_grid",
-      showAnnouncementBar: Boolean(ui.showAnnouncementBar),
-      announcementText: ui.announcementText || "",
+      showAnnouncementBar: ui.showAnnouncementBar !== false,
+      announcementText:
+        ui.announcementText ||
+        "Complimentary express shipping on curated orders",
+      announcementCtaLabel: ui.announcementCtaLabel || "Shop Now",
+      announcementCtaHref: ui.announcementCtaHref || "/shop",
+      announcementEndsAt: ui.announcementEndsAt || null,
       heroBanners,
       enableQuickViewModal: ui.enableQuickViewModal !== false,
       enableWhatsappFloatingButton: Boolean(ui.enableWhatsappFloatingButton),
       layouts: {
-        headerStyle: layouts.header_style || "luxury_center",
+        announcementStyle: layouts.announcement_style || "cta_pill_bar",
+        headerStyle: layouts.header_style || "floating_island",
+        mobileNavStyle: layouts.mobile_nav_style || "floating_pill",
         productCardStyle: layouts.product_card_style || "luxury",
         pdpStyle:
           layouts.pdp_style ||
@@ -157,6 +168,7 @@ export function normalizeStoreBootstrap(raw) {
       globalStyles: {
         buttonShape,
         inputBorders,
+        motionPreset,
       },
     },
     localization: {
@@ -200,7 +212,7 @@ export function buildThemeCssVars(theme, isRtl = false) {
     "--font-heading-active": headingVar,
     "--font-body-active": bodyVar,
   };
-};
+}
 
 export function serializeThemeCss(theme, isRtl = false) {
   const vars = buildThemeCssVars(theme, isRtl);

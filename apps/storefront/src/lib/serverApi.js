@@ -56,4 +56,12 @@ export async function fetchStoreBootstrap(domain) {
     revalidate: 60,
     tags: [`tenant:${domain}`, `tenant:${domain}:bootstrap`],
   });
+}
+
+export async function fetchStoreCategories(domain) {
+  return serverStoreFetch(API_ENDPOINTS.CATEGORIES.TREE, {
+    domain,
+    revalidate: 120,
+    tags: [`tenant:${domain}`, `tenant:${domain}:categories`],
+  });
 };
