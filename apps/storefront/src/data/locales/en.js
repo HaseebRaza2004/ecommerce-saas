@@ -1,0 +1,32 @@
+export const en = {
+  common: {
+    search: "Search products",
+    cart: "Cart",
+    checkout: "Checkout",
+    account: "Account",
+    wishlist: "Wishlist",
+    close: "Close",
+    back: "Back",
+    loading: "Loading",
+    retry: "Try again",
+    emptyTitle: "Nothing here yet",
+    emptyBody: "Check back soon or browse another collection.",
+    savePercent: "OFF",
+    free: "Free",
+    all: "All",
+    language: "Language",
+    currency: "Currency",
+    errorTitle: "This section could not load",
+    errorBody: "Refresh or continue browsing the store.",
+  },
+  storeState: {
+    unavailableTitle: "Store Unavailable",
+    unavailableBody: "This storefront is currently offline or does not exist.",
+    maintenanceTitle: "Upgrading Our Store",
+    maintenanceBody: "We are polishing a few details and will be right back.",
+    pendingTitle: "Launching Soon",
+    pendingBody: "This store is completing final launch verification.",
+    catalogueNotice:
+      "Browsing in Catalogue Mode — ordering is disabled in your region.",
+  },
+};
