@@ -25,6 +25,7 @@ export function StoreProvider({ initialStore, isPreview = false, children }) {
     root.dataset.buttonShape = store.ui.globalStyles.buttonShape;
     root.dataset.inputBorders = store.ui.globalStyles.inputBorders;
     root.dataset.motion = store.ui.globalStyles.motionPreset;
+    root.dataset.surfaceStyle = store.ui.globalStyles.surfaceStyle;
   }, [store]);
 
   useEffect(() => {
@@ -51,4 +52,4 @@ export function useStore() {
   const ctx = useContext(StoreContext);
   if (!ctx) throw new Error("useStore must be used inside StoreProvider.");
   return ctx;
-};
+}

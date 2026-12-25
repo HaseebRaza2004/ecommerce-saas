@@ -46,4 +46,16 @@ export const en = {
     catalogueNotice:
       "Browsing in Catalogue Mode — ordering is disabled in your region.",
   },
+  carousel: {
+    regionLabel: "Featured collections showcase",
+    prev: "Previous slide",
+    next: "Next slide",
+    pause: "Pause slideshow",
+    play: "Play slideshow",
+    explore: "Explore Collection",
+    viewItem: "View Piece",
+    featured: "Featured Edition",
+    curated: "New Arrival",
+    nextUp: "Next Up",
+  },
 };

@@ -66,7 +66,9 @@ async function TenantShell({ params, children }) {
         lang={store.localization.defaultLanguage}
         data-button-shape={store.ui.globalStyles.buttonShape}
         data-input-borders={store.ui.globalStyles.inputBorders}
-        className="flex min-h-dvh flex-col bg-surface text-ink"
+        data-motion={store.ui.globalStyles.motionPreset}
+        data-surface-style={store.ui.globalStyles.surfaceStyle}
+        className="sf-ambient-canvas flex min-h-dvh flex-col bg-surface text-ink"
       >
         <StoreProviders initialStore={store} visitorCountry={visitorCountry}>
           {children}
@@ -83,7 +85,7 @@ function BootFallback() {
       <Skeleton className="h-96 w-full" />
     </div>
   );
-};
+}
 
 export default function TenantLayout({ params, children }) {
   return (
@@ -91,4 +93,4 @@ export default function TenantLayout({ params, children }) {
       <TenantShell params={params}>{children}</TenantShell>
     </Suspense>
   );
-};
+}

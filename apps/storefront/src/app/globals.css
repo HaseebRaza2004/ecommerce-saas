@@ -17,17 +17,41 @@
   --type-body: clamp(0.875rem, 0.84rem + 0.22vw, 1rem);
   --type-h3: clamp(1.0625rem, 0.98rem + 0.45vw, 1.375rem);
   --type-h2: clamp(1.375rem, 1.15rem + 1.1vw, 2.25rem);
-  --type-h1: clamp(1.875rem, 1.35rem + 2.4vw, 3.75rem);
+  --type-h1: clamp(2rem, 1.4rem + 2.8vw, 4.25rem);
 
   /* Derived dynamic tokens — zero extra merchant picks required */
   --surface-muted: color-mix(in srgb, var(--ink) 5%, var(--surface));
   --surface-elevated: color-mix(in srgb, var(--surface) 92%, var(--secondary));
-  --surface-glass: color-mix(in srgb, var(--surface) 80%, transparent);
+  --surface-glass: color-mix(in srgb, var(--surface) 78%, transparent);
   --ink-muted: color-mix(in srgb, var(--ink) 62%, var(--surface));
   --border-subtle: color-mix(in srgb, var(--ink) 12%, transparent);
   --border-strong: color-mix(in srgb, var(--ink) 26%, transparent);
   --primary-soft: color-mix(in srgb, var(--primary) 10%, var(--surface));
   --accent-soft: color-mix(in srgb, var(--accent) 12%, var(--surface));
+
+  /* Global Material Tokens (Default: Solid Editorial) */
+  --mat-bg: var(--surface);
+  --mat-bg-muted: var(--surface-muted);
+  --mat-border: var(--border-subtle);
+  --mat-blur: 0px;
+}
+
+/* Global Material Switch: Glassmorphism */
+[data-surface-style="glass"] {
+  --mat-bg: color-mix(in srgb, var(--surface) 58%, transparent);
+  --mat-bg-muted: color-mix(in srgb, var(--surface) 42%, transparent);
+  --mat-border: color-mix(in srgb, var(--ink) 16%, transparent);
+  --mat-blur: 20px;
+  --surface-glass: color-mix(in srgb, var(--surface) 52%, transparent);
+}
+
+/* Global Material Switch: Architectural Transparent */
+[data-surface-style="transparent"] {
+  --mat-bg: color-mix(in srgb, var(--surface) 14%, transparent);
+  --mat-bg-muted: color-mix(in srgb, var(--ink) 4%, transparent);
+  --mat-border: color-mix(in srgb, var(--ink) 22%, transparent);
+  --mat-blur: 10px;
+  --surface-glass: color-mix(in srgb, var(--surface) 18%, transparent);
 }
 
 @theme inline {
@@ -70,21 +94,66 @@ h4 {
 
 .sf-heading-1 {
   font-size: var(--type-h1);
-  line-height: 1.06;
-  letter-spacing: -0.025em;
+  line-height: 1.03;
+  letter-spacing: -0.03em;
 }
 .sf-heading-2 {
   font-size: var(--type-h2);
-  line-height: 1.15;
-  letter-spacing: -0.02em;
+  line-height: 1.12;
+  letter-spacing: -0.022em;
 }
 .sf-heading-3 {
   font-size: var(--type-h3);
-  line-height: 1.25;
+  line-height: 1.24;
   letter-spacing: -0.015em;
 }
 
-/* Global Merchant Style Switches via data-* on tenant root */
+/* Global Material Surfaces — inherited by Header, Carousel, Cards, Cart & Footer */
+.sf-surface {
+  background-color: var(--mat-bg);
+  border-color: var(--mat-border);
+  backdrop-filter: blur(var(--mat-blur));
+  -webkit-backdrop-filter: blur(var(--mat-blur));
+}
+
+.sf-surface-muted {
+  background-color: var(--mat-bg-muted);
+  border-color: var(--mat-border);
+  backdrop-filter: blur(var(--mat-blur));
+  -webkit-backdrop-filter: blur(var(--mat-blur));
+}
+
+/* Ambient luminous mesh when glass or transparent material is active */
+.sf-ambient-canvas {
+  position: relative;
+  isolation: isolate;
+}
+[data-surface-style="glass"] .sf-ambient-canvas::before,
+[data-surface-style="transparent"] .sf-ambient-canvas::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image:
+    radial-gradient(
+      60rem 42rem at 12% 8%,
+      color-mix(in srgb, var(--accent) 16%, transparent),
+      transparent 62%
+    ),
+    radial-gradient(
+      52rem 38rem at 88% 18%,
+      color-mix(in srgb, var(--primary) 14%, transparent),
+      transparent 65%
+    ),
+    radial-gradient(
+      46rem 34rem at 50% 92%,
+      color-mix(in srgb, var(--secondary) 48%, transparent),
+      transparent 70%
+    );
+}
+
+/* Global Merchant Style Switches */
 [data-button-shape="sharp"] .sf-btn {
   border-radius: 2px;
 }
@@ -112,7 +181,7 @@ h4 {
   padding-inline: 0;
 }
 
-/* Theme GPU-Safe Motion System */
+/* GPU-Composited Theme Motion System */
 @keyframes sf-shimmer {
   0% {
     transform: translateX(-100%);
@@ -157,6 +226,44 @@ h4 {
   }
   100% {
     transform: translateX(240%) skewX(-18deg);
+  }
+}
+
+@keyframes sf-reveal-up {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 26px, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes sf-ken-burns {
+  0% {
+    transform: scale(1.07);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes sf-progress-fill {
+  0% {
+    transform: scaleX(0);
+  }
+  100% {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes sf-beam-slide {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(220%);
   }
 }
 
@@ -244,17 +351,64 @@ h4 {
   transform: scaleX(1);
 }
 
-/* Motion intensity control from merchant theme */
+.sf-reveal-up {
+  animation: sf-reveal-up 620ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.sf-reveal-d1 {
+  animation-delay: 80ms;
+}
+.sf-reveal-d2 {
+  animation-delay: 160ms;
+}
+.sf-reveal-d3 {
+  animation-delay: 240ms;
+}
+
+.sf-ken-burns {
+  animation: sf-ken-burns 6.5s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.sf-progress-bar {
+  transform-origin: left center;
+  animation: sf-progress-fill var(--sf-slide-duration, 6000ms) linear forwards;
+}
+[dir="rtl"] .sf-progress-bar {
+  transform-origin: right center;
+}
+
+.sf-border-beam {
+  position: relative;
+  overflow: hidden;
+}
+.sf-border-beam::before {
+  content: "";
+  position: absolute;
+  inset-inline-start: 0;
+  top: 0;
+  height: 1.5px;
+  width: 42%;
+  background: linear-gradient(90deg, transparent, var(--accent), transparent);
+  animation: sf-beam-slide 4.2s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+  pointer-events: none;
+}
+
 [data-motion="minimal"] .sf-marquee-track,
-[data-motion="minimal"] .sf-radar-dot::after {
-  animation: none;
+[data-motion="minimal"] .sf-radar-dot::after,
+[data-motion="minimal"] .sf-ken-burns,
+[data-motion="minimal"] .sf-border-beam::before,
+[data-motion="minimal"] .sf-reveal-up {
+  animation: none !important;
 }
 
 @media (prefers-reduced-motion: reduce) {
   .sf-skeleton::after,
   .sf-marquee-track,
   .sf-radar-dot::after,
-  .sf-sheen-btn:hover::after {
+  .sf-sheen-btn:hover::after,
+  .sf-reveal-up,
+  .sf-ken-burns,
+  .sf-progress-bar,
+  .sf-border-beam::before {
     animation: none !important;
   }
   *,

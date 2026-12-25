@@ -1,7 +1,7 @@
 export function Card({ muted = false, className = "", children, ...props }) {
   return (
     <div
-      className={`rounded-ui border border-border-subtle ${muted ? "bg-surface-muted" : "bg-surface"} ${className}`}
+      className={`rounded-ui border ${muted ? "sf-surface-muted" : "sf-surface"} ${className}`}
       {...props}
     >
       {children}

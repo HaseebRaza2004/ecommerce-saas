@@ -64,4 +64,13 @@ export async function fetchStoreCategories(domain) {
     revalidate: 120,
     tags: [`tenant:${domain}`, `tenant:${domain}:categories`],
   });
-};
+}
+
+export async function fetchStoreProducts(domain, { limit = 6 } = {}) {
+  return serverStoreFetch(API_ENDPOINTS.PRODUCTS.LIST, {
+    domain,
+    query: { page: 1, limit },
+    revalidate: 60,
+    tags: [`tenant:${domain}`, `tenant:${domain}:products`],
+  });
+}

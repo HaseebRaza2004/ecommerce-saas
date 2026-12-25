@@ -12,6 +12,12 @@ const VALID_LANGS = new Set(["en", "ar", "ur"]);
 const VALID_BUTTON_SHAPES = new Set(["sharp", "fully_rounded", "ghost"]);
 const VALID_INPUT_BORDERS = new Set(["flat", "rounded", "minimal_bottom_line"]);
 const VALID_MOTIONS = new Set(["minimal", "subtle", "expressive"]);
+const VALID_SURFACES = new Set(["solid", "glass", "transparent"]);
+const VALID_CAROUSELS = new Set([
+  "cinematic_editorial",
+  "split_lookbook",
+  "depth_showcase",
+]);
 
 function safeHex(value, fallback) {
   if (typeof value !== "string") return fallback;
@@ -94,7 +100,11 @@ export function normalizeStoreBootstrap(raw) {
 
   const heroBanners = Array.isArray(ui.heroBanners)
     ? ui.heroBanners.filter(
-        (u) => typeof u === "string" && u.startsWith("http"),
+        (item) =>
+          (typeof item === "string" && item.startsWith("http")) ||
+          (item &&
+            typeof item === "object" &&
+            typeof item.imageUrl === "string"),
       )
     : [];
 
@@ -105,6 +115,12 @@ export function normalizeStoreBootstrap(raw) {
   const motionPreset = VALID_MOTIONS.has(globalStyles.motion_preset)
     ? globalStyles.motion_preset
     : "expressive";
+  const surfaceStyle = VALID_SURFACES.has(globalStyles.surface_style)
+    ? globalStyles.surface_style
+    : "solid";
+  const carouselStyle = VALID_CAROUSELS.has(layouts.carousel_style)
+    ? layouts.carousel_style
+    : "cinematic_editorial";
 
   return {
     merchantId: raw?.merchant_id || "",
@@ -127,6 +143,7 @@ export function normalizeStoreBootstrap(raw) {
       borderRadius,
       logoUrl: theme.logoUrl || "",
       faviconUrl: theme.faviconUrl || "",
+      backgroundImageUrl: nestedColors.background_image_url || "",
     },
     ui: {
       categoryDisplayStyle:
@@ -145,6 +162,7 @@ export function normalizeStoreBootstrap(raw) {
         announcementStyle: layouts.announcement_style || "cta_pill_bar",
         headerStyle: layouts.header_style || "floating_island",
         mobileNavStyle: layouts.mobile_nav_style || "floating_pill",
+        carouselStyle,
         productCardStyle: layouts.product_card_style || "luxury",
         pdpStyle:
           layouts.pdp_style ||
@@ -157,9 +175,7 @@ export function normalizeStoreBootstrap(raw) {
         trackingStyle: layouts.tracking_style || "minimal_card",
       },
       landingPage: {
-        heroEngine:
-          landing.hero_engine ||
-          (heroBanners.length > 1 ? "carousel" : "single_image_banner"),
+        heroEngine: landing.hero_engine || "carousel",
         showFlashSale: landing.show_flash_sale !== false,
         showCategoryPills: landing.show_category_pills !== false,
         showPromoBanners: Boolean(landing.show_promo_banners),
@@ -169,6 +185,7 @@ export function normalizeStoreBootstrap(raw) {
         buttonShape,
         inputBorders,
         motionPreset,
+        surfaceStyle,
       },
     },
     localization: {
@@ -220,4 +237,4 @@ export function serializeThemeCss(theme, isRtl = false) {
     .map(([k, v]) => `${k}: ${v};`)
     .join(" ");
   return `:root { ${rules} }`;
-};
+}
