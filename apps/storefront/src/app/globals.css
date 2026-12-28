@@ -478,3 +478,45 @@ h4 {
   color: transparent;
   animation: sf-accent-glow 5.5s linear infinite;
 }
+
+/* Step 2D — Borderless Tonal Category Surfaces (100% DB-token derived, Light & Dark safe) */
+.sf-cat-tint-0 {
+  background-color: color-mix(in srgb, var(--ink) 6%, var(--surface));
+}
+.sf-cat-tint-1 {
+  background-color: color-mix(in srgb, var(--primary) 11%, var(--surface));
+}
+.sf-cat-tint-2 {
+  background-color: color-mix(in srgb, var(--accent) 13%, var(--surface));
+}
+.sf-cat-tint-3 {
+  background-color: color-mix(in srgb, var(--secondary) 72%, var(--surface));
+}
+.sf-cat-tint-4 {
+  background-color: color-mix(in srgb, var(--primary) 8%, var(--secondary));
+}
+.sf-cat-tint-5 {
+  background-color: color-mix(in srgb, var(--accent) 9%, var(--secondary));
+}
+
+[data-surface-style="glass"] .sf-cat-card,
+[data-surface-style="transparent"] .sf-cat-card {
+  background-color: var(--mat-bg);
+  border: 1px solid var(--mat-border);
+  backdrop-filter: blur(var(--mat-blur));
+  -webkit-backdrop-filter: blur(var(--mat-blur));
+}
+
+.sf-bento-expand {
+  transition:
+    flex-grow 520ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 360ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 280ms ease;
+}
+
+.sf-no-scrollbar {
+  scrollbar-width: none;
+}
+.sf-no-scrollbar::-webkit-scrollbar {
+  display: none;
+}

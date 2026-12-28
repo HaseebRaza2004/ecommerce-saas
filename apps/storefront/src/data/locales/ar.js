@@ -67,4 +67,16 @@ export const ar = {
     fastDispatch: "شحن في نفس اليوم",
     verifiedPin: "تسليم محمي برمز سري",
   },
+  categories: {
+    eyebrow: "تسوّق حسب القسم",
+    title: "مجموعات مختارة",
+    shopNow: "تسوّق الآن",
+    seeAll: "عرض جميع الأقسام",
+    seeAllSub: "استكشف الدليل الكامل للمتجر",
+    moreLabel: "أقسام أخرى",
+    subCategories: "أقسام فرعية",
+    allItems: "عرض الكل",
+    scrollPrev: "تمرير الأقسام للخلف",
+    scrollNext: "تمرير الأقسام للأمام",
+  },
 };

@@ -26,6 +26,13 @@ const VALID_HEROES = new Set([
   "bento_atelier",
 ]);
 
+const VALID_CATEGORY_STYLES = new Set([
+  "kinetic_accordion_bento",
+  "editorial_portraits",
+  "spotlight_story_strip",
+  "text_bar_interactive",
+]);
+
 function safeHex(value, fallback) {
   if (typeof value !== "string") return fallback;
   const trimmed = value.trim();
@@ -59,8 +66,8 @@ export function getContrastInk(bgHex) {
 function inferButtonShape(radius, explicitShape) {
   if (VALID_BUTTON_SHAPES.has(explicitShape)) return explicitShape;
   if (radius === "0px") return "sharp";
-  if (radius === "9999px") return "fully_rounded";
-  return "sharp";
+  // if (radius === "9999px") return "fully_rounded";
+  return "fully_rounded";
 }
 
 export function normalizeStoreBootstrap(raw) {
@@ -115,6 +122,12 @@ export function normalizeStoreBootstrap(raw) {
       )
     : [];
 
+  const categoryStyle = VALID_CATEGORY_STYLES.has(layouts.category_style)
+    ? layouts.category_style
+    : ui.categoryDisplayStyle === "text_bar"
+      ? "text_bar_interactive"
+      : "kinetic_accordion_bento";
+
   const buttonShape = inferButtonShape(borderRadius, globalStyles.button_shape);
   const inputBorders = VALID_INPUT_BORDERS.has(globalStyles.input_borders)
     ? globalStyles.input_borders
@@ -129,7 +142,7 @@ export function normalizeStoreBootstrap(raw) {
     ? layouts.carousel_style
     : "cinematic_editorial";
 
-    const heroStyle = VALID_HEROES.has(layouts.hero_style)
+  const heroStyle = VALID_HEROES.has(layouts.hero_style)
     ? layouts.hero_style
     : "architectural_editorial";
 
@@ -175,6 +188,7 @@ export function normalizeStoreBootstrap(raw) {
         mobileNavStyle: layouts.mobile_nav_style || "floating_pill",
         carouselStyle,
         heroStyle,
+        categoryStyle,
         productCardStyle: layouts.product_card_style || "luxury",
         pdpStyle:
           layouts.pdp_style ||
@@ -252,4 +266,4 @@ export function serializeThemeCss(theme, isRtl = false) {
     .map(([k, v]) => `${k}: ${v};`)
     .join(" ");
   return `:root { ${rules} }`;
-}
+};

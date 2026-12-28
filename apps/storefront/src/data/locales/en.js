@@ -68,4 +68,16 @@ export const en = {
     fastDispatch: "Same-Day Dispatch",
     verifiedPin: "PIN-Protected Delivery",
   },
+  categories: {
+    eyebrow: "Shop by Category",
+    title: "Curated Collections",
+    shopNow: "Shop Now",
+    seeAll: "See All Categories",
+    seeAllSub: "Explore the complete directory",
+    moreLabel: "more",
+    subCategories: "Sub-collections",
+    allItems: "View All",
+    scrollPrev: "Scroll categories back",
+    scrollNext: "Scroll categories forward",
+  },
 };

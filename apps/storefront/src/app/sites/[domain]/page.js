@@ -3,6 +3,7 @@ import { DynamicRouteMarker } from "@/components/foundation/DynamicRouteMarker";
 import { StorefrontHeaderShell } from "@/components/navigation/StorefrontHeaderShell";
 import { StorefrontHeroShell } from "@/components/hero/StorefrontHeroShell";
 import { StorefrontCarouselShell } from "@/components/carousel/StorefrontCarouselShell";
+import { StorefrontCategoryShell } from "@/components/categories/StorefrontCategoryShell";
 import { DesignStudioDock } from "@/components/foundation/DesignStudioDock";
 import { fetchStoreCategories } from "@/lib/serverApi";
 
@@ -17,6 +18,7 @@ async function StoreHomeContent({ params }) {
       <main className="flex-1 pb-24 md:pb-16">
         <StorefrontHeroShell categories={categories} />
         <StorefrontCarouselShell categories={categories} isPrimaryHero />
+        <StorefrontCategoryShell categories={categories} />
       </main>
       <DesignStudioDock />
     </>

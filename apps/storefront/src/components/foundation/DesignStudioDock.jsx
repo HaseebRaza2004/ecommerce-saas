@@ -8,15 +8,27 @@ import { Button, SlideOverDrawer } from "@/components/ui";
 import { getContrastInk } from "@/lib/themeTokens";
 
 const MATERIALS = ["solid", "glass", "transparent"];
+const BUTTON_SHAPES = ["fully_rounded", "sharp", "ghost"];
+const CATEGORIES = [
+  { id: "kinetic_accordion_bento", label: "01 Expanding Bento" },
+  { id: "editorial_portraits", label: "02 Lookbook Grid" },
+  { id: "spotlight_story_strip", label: "03 Story Rail" },
+  { id: "text_bar_interactive", label: "04 Text Bar" },
+];
+const DEMO_COUNTS = [
+  { val: 2, label: "2 (<3 Guard)" },
+  { val: 6, label: "6 (Full 2x3)" },
+  { val: 8, label: "8 (+See All)" },
+];
 const HEROES = [
   { id: "architectural_editorial", label: "01 Architectural" },
-  { id: "centered_trifold", label: "02 Centered Trifold" },
-  { id: "campaign_spotlight", label: "03 Campaign Split" },
-  { id: "bento_atelier", label: "04 Bento Atelier" },
+  { id: "centered_trifold", label: "02 Trifold" },
+  { id: "campaign_spotlight", label: "03 Campaign" },
+  { id: "bento_atelier", label: "04 Bento" },
 ];
 const CAROUSELS = [
   { id: "cinematic_editorial", label: "01 Cinematic" },
-  { id: "split_lookbook", label: "02 Split Lookbook" },
+  { id: "split_lookbook", label: "02 Lookbook" },
   { id: "depth_showcase", label: "03 Depth Deck" },
 ];
 const HEADERS = [
@@ -48,7 +60,6 @@ const PALETTES = [
     surface: "#F8F6F1",
   },
 ];
-const FONTS = ["Plus Jakarta Sans", "Playfair Display", "DM Sans", "Inter"];
 
 export function DesignStudioDock() {
   const [open, setOpen] = useState(false);
@@ -80,6 +91,12 @@ export function DesignStudioDock() {
       },
     }));
 
+  const setDemoCount = (count) =>
+    setStore((prev) => ({
+      ...prev,
+      ui: { ...prev.ui, previewDemoCategoryCount: count },
+    }));
+
   const applyPalette = (p) =>
     setStore((prev) => ({
       ...prev,
@@ -100,7 +117,7 @@ export function DesignStudioDock() {
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="sf-surface fixed bottom-20 inset-s-4 z-40 inline-flex h-10 items-center gap-2 rounded-full border px-4 text-xs font-medium text-ink transition-transform hover:scale-[1.02] active:scale-95 md:bottom-5 cursor-pointer"
+        className="sf-surface fixed bottom-20 inset-e-4 z-50 inline-flex h-10 items-center gap-2 rounded-full border border-border-strong px-4 text-xs font-medium text-ink transition-transform hover:scale-[1.03] active:scale-95 md:bottom-5 md:inset-e-5 cursor-pointer"
       >
         <SlidersHorizontal className="size-3.5 text-accent" />
         <span>Live Studio</span>
@@ -109,81 +126,52 @@ export function DesignStudioDock() {
       <SlideOverDrawer
         open={open}
         onClose={() => setOpen(false)}
-        side="start"
+        side="end"
         title="Storefront Design Studio"
         widthClass="w-[min(24rem,92vw)]"
       >
         <div className="space-y-6 pb-8">
-          {/* Strict XOR: Hero OR Carousel */}
           <div className="space-y-2">
             <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-ink-muted">
-              Above-the-Fold Engine (Strict XOR)
+              Step 2D · Category Showcase (4 Variants)
             </p>
             <div className="grid grid-cols-2 gap-2">
-              <Button
-                size="sm"
-                variant={isHeroMode ? "primary" : "outline"}
-                onClick={() => setEngine("single_image_banner")}
-              >
-                Hero Section
-              </Button>
-              <Button
-                size="sm"
-                variant={!isHeroMode ? "primary" : "outline"}
-                onClick={() => setEngine("carousel")}
-              >
-                Carousel
-              </Button>
+              {CATEGORIES.map((c) => (
+                <Button
+                  key={c.id}
+                  size="sm"
+                  variant={
+                    store.ui.layouts.categoryStyle === c.id
+                      ? "accent"
+                      : "outline"
+                  }
+                  onClick={() => patchLayout("categoryStyle", c.id)}
+                >
+                  {c.label}
+                </Button>
+              ))}
+            </div>
+            <div className="grid grid-cols-3 gap-1.5 pt-1">
+              {DEMO_COUNTS.map((d) => (
+                <Button
+                  key={d.val}
+                  size="sm"
+                  variant={
+                    store.ui.previewDemoCategoryCount === d.val
+                      ? "primary"
+                      : "secondary"
+                  }
+                  onClick={() => setDemoCount(d.val)}
+                >
+                  {d.label}
+                </Button>
+              ))}
             </div>
           </div>
 
-          {isHeroMode ? (
-            <div className="space-y-2">
-              <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-ink-muted">
-                Hero Architecture (4 VVIP Variants)
-              </p>
-              <div className="grid grid-cols-2 gap-2">
-                {HEROES.map((h) => (
-                  <Button
-                    key={h.id}
-                    size="sm"
-                    variant={
-                      store.ui.layouts.heroStyle === h.id ? "accent" : "outline"
-                    }
-                    onClick={() => patchLayout("heroStyle", h.id)}
-                  >
-                    {h.label}
-                  </Button>
-                ))}
-              </div>
-            </div>
-          ) : (
-            <div className="space-y-2">
-              <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-ink-muted">
-                Carousel Engine (3 Variants)
-              </p>
-              <div className="flex flex-wrap gap-2">
-                {CAROUSELS.map((c) => (
-                  <Button
-                    key={c.id}
-                    size="sm"
-                    variant={
-                      store.ui.layouts.carouselStyle === c.id
-                        ? "accent"
-                        : "outline"
-                    }
-                    onClick={() => patchLayout("carouselStyle", c.id)}
-                  >
-                    {c.label}
-                  </Button>
-                ))}
-              </div>
-            </div>
-          )}
-
-          <div className="space-y-2">
+          <div className="space-y-2 border-t border-border-subtle pt-4">
             <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-ink-muted">
-              Global Material Finish
+              Global Finish & Button Shape
             </p>
             <div className="grid grid-cols-3 gap-2">
               {MATERIALS.map((mat) => (
@@ -202,11 +190,72 @@ export function DesignStudioDock() {
                 </Button>
               ))}
             </div>
+            <div className="grid grid-cols-3 gap-2 pt-1">
+              {BUTTON_SHAPES.map((shape) => (
+                <Button
+                  key={shape}
+                  size="sm"
+                  variant={
+                    store.ui.globalStyles.buttonShape === shape
+                      ? "accent"
+                      : "outline"
+                  }
+                  onClick={() => patchGlobal("buttonShape", shape)}
+                >
+                  {shape.replace("_", " ")}
+                </Button>
+              ))}
+            </div>
           </div>
 
-          <div className="space-y-2">
+          <div className="space-y-2 border-t border-border-subtle pt-4">
             <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-ink-muted">
-              Header Architecture
+              Hero OR Carousel (Strict XOR)
+            </p>
+            <div className="grid grid-cols-2 gap-2">
+              <Button
+                size="sm"
+                variant={isHeroMode ? "primary" : "outline"}
+                onClick={() => setEngine("single_image_banner")}
+              >
+                Hero
+              </Button>
+              <Button
+                size="sm"
+                variant={!isHeroMode ? "primary" : "outline"}
+                onClick={() => setEngine("carousel")}
+              >
+                Carousel
+              </Button>
+            </div>
+            <div className="grid grid-cols-2 gap-2 pt-1">
+              {(isHeroMode ? HEROES : CAROUSELS).map((item) => (
+                <Button
+                  key={item.id}
+                  size="sm"
+                  variant={
+                    (isHeroMode
+                      ? store.ui.layouts.heroStyle
+                      : store.ui.layouts.carouselStyle) === item.id
+                      ? "accent"
+                      : "outline"
+                  }
+                  onClick={() =>
+                    patchLayout(
+                      isHeroMode ? "heroStyle" : "carouselStyle",
+                      item.id,
+                    )
+                  }
+                >
+                  {item.label}
+                </Button>
+              ))}
+            </div>
+          </div>
+
+          <div className="space-y-2 border-t border-border-subtle pt-4">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-ink-muted">
+              Header, Theme Palette & RTL
             </p>
             <div className="grid grid-cols-2 gap-2">
               {HEADERS.map((h) => (
@@ -224,13 +273,7 @@ export function DesignStudioDock() {
                 </Button>
               ))}
             </div>
-          </div>
-
-          <div className="space-y-2 border-t border-border-subtle pt-4">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-ink-muted">
-              Theme Palette, Font & RTL
-            </p>
-            <div className="flex flex-wrap gap-2">
+            <div className="flex flex-wrap gap-2 pt-1">
               {PALETTES.map((p) => (
                 <Button
                   key={p.name}
@@ -239,28 +282,6 @@ export function DesignStudioDock() {
                   onClick={() => applyPalette(p)}
                 >
                   {p.name}
-                </Button>
-              ))}
-            </div>
-            <div className="flex flex-wrap gap-2 pt-1">
-              {FONTS.map((f) => (
-                <Button
-                  key={f}
-                  size="sm"
-                  variant={store.theme.fontFamily === f ? "accent" : "outline"}
-                  onClick={() =>
-                    setStore((prev) => ({
-                      ...prev,
-                      theme: {
-                        ...prev.theme,
-                        fontFamily: f,
-                        headingFont: f,
-                        bodyFont: f,
-                      },
-                    }))
-                  }
-                >
-                  {f}
                 </Button>
               ))}
             </div>

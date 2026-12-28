@@ -67,4 +67,16 @@ export const ur = {
     fastDispatch: "سیم ڈے ڈسپیچ",
     verifiedPin: "محفوظ پن ویریفائیڈ ڈیلیوری",
   },
+  categories: {
+    eyebrow: "کیٹیگری کے مطابق خریداری",
+    title: "منتخب کلیکشنز",
+    shopNow: "ابھی خریدیں",
+    seeAll: "تمام کیٹیگریز دیکھیں",
+    seeAllSub: "مکمل کلیکشن ڈائریکٹری دریافت کریں",
+    moreLabel: "مزید",
+    subCategories: "ذیلی کیٹیگریز",
+    allItems: "سب دیکھیں",
+    scrollPrev: "پچھلی کیٹیگریز",
+    scrollNext: "اگلی کیٹیگریز",
+  },
 };
