@@ -58,4 +58,14 @@ export const en = {
     curated: "New Arrival",
     nextUp: "Next Up",
   },
+  hero: {
+    regionLabel: "Storefront featured hero",
+    primaryCta: "Shop Collection",
+    secondaryCta: "Explore Story",
+    onlineExclusive: "For Online Order",
+    trustedBy: "Trusted by verified shoppers",
+    liveDrop: "Season 2026 Drop",
+    fastDispatch: "Same-Day Dispatch",
+    verifiedPin: "PIN-Protected Delivery",
+  },
 };

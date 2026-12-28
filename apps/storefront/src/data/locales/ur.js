@@ -57,4 +57,14 @@ export const ur = {
     curated: "نیا کلیکشن",
     nextUp: "اگلا",
   },
+  hero: {
+    regionLabel: "اسٹور کا نمایاں ہیرو سیکشن",
+    primaryCta: "کلیکشن خریدیں",
+    secondaryCta: "مزید جانیں",
+    onlineExclusive: "آن لائن آرڈر پر",
+    trustedBy: "ہزاروں تصدیق شدہ خریداروں کا اعتماد",
+    liveDrop: "سیزن 2026 ایڈیشن",
+    fastDispatch: "سیم ڈے ڈسپیچ",
+    verifiedPin: "محفوظ پن ویریفائیڈ ڈیلیوری",
+  },
 };

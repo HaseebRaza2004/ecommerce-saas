@@ -57,4 +57,14 @@ export const ar = {
     curated: "وصل حديثاً",
     nextUp: "التالي",
   },
+  hero: {
+    regionLabel: "القسم الرئيسي للمتجر",
+    primaryCta: "تسوق المجموعة",
+    secondaryCta: "اكتشف القصة",
+    onlineExclusive: "للطلب عبر الإنترنت",
+    trustedBy: "موثوق من آلاف العملاء",
+    liveDrop: "إصدار موسم 2026",
+    fastDispatch: "شحن في نفس اليوم",
+    verifiedPin: "تسليم محمي برمز سري",
+  },
 };

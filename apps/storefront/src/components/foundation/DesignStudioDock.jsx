@@ -8,8 +8,14 @@ import { Button, SlideOverDrawer } from "@/components/ui";
 import { getContrastInk } from "@/lib/themeTokens";
 
 const MATERIALS = ["solid", "glass", "transparent"];
+const HEROES = [
+  { id: "architectural_editorial", label: "01 Architectural" },
+  { id: "centered_trifold", label: "02 Centered Trifold" },
+  { id: "campaign_spotlight", label: "03 Campaign Split" },
+  { id: "bento_atelier", label: "04 Bento Atelier" },
+];
 const CAROUSELS = [
-  { id: "cinematic_editorial", label: "01 Cinematic Stage" },
+  { id: "cinematic_editorial", label: "01 Cinematic" },
   { id: "split_lookbook", label: "02 Split Lookbook" },
   { id: "depth_showcase", label: "03 Depth Deck" },
 ];
@@ -18,17 +24,6 @@ const HEADERS = [
   { id: "luxury_center", label: "Luxury Center" },
   { id: "megastore", label: "Megastore" },
   { id: "split_editorial", label: "Split Editorial" },
-];
-const ANNOUNCEMENTS = [
-  { id: "ticker_marquee", label: "Marquee" },
-  { id: "cta_pill_bar", label: "Sale Pill" },
-  { id: "countdown_urgency", label: "Countdown" },
-  { id: "minimal_glass", label: "Minimal" },
-];
-const MOBILE_DOCKS = [
-  { id: "floating_pill", label: "Pill" },
-  { id: "elevated_notch", label: "Notch" },
-  { id: "topline_minimal", label: "Topline" },
 ];
 const PALETTES = [
   {
@@ -59,11 +54,21 @@ export function DesignStudioDock() {
   const [open, setOpen] = useState(false);
   const { store, setStore } = useStore();
   const { locale, setLocale } = useLocale();
+  const isHeroMode = store.ui.landingPage.heroEngine === "single_image_banner";
 
   const patchLayout = (key, value) =>
     setStore((prev) => ({
       ...prev,
       ui: { ...prev.ui, layouts: { ...prev.ui.layouts, [key]: value } },
+    }));
+
+  const setEngine = (engine) =>
+    setStore((prev) => ({
+      ...prev,
+      ui: {
+        ...prev.ui,
+        landingPage: { ...prev.ui.landingPage, heroEngine: engine },
+      },
     }));
 
   const patchGlobal = (key, value) =>
@@ -109,6 +114,73 @@ export function DesignStudioDock() {
         widthClass="w-[min(24rem,92vw)]"
       >
         <div className="space-y-6 pb-8">
+          {/* Strict XOR: Hero OR Carousel */}
+          <div className="space-y-2">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-ink-muted">
+              Above-the-Fold Engine (Strict XOR)
+            </p>
+            <div className="grid grid-cols-2 gap-2">
+              <Button
+                size="sm"
+                variant={isHeroMode ? "primary" : "outline"}
+                onClick={() => setEngine("single_image_banner")}
+              >
+                Hero Section
+              </Button>
+              <Button
+                size="sm"
+                variant={!isHeroMode ? "primary" : "outline"}
+                onClick={() => setEngine("carousel")}
+              >
+                Carousel
+              </Button>
+            </div>
+          </div>
+
+          {isHeroMode ? (
+            <div className="space-y-2">
+              <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-ink-muted">
+                Hero Architecture (4 VVIP Variants)
+              </p>
+              <div className="grid grid-cols-2 gap-2">
+                {HEROES.map((h) => (
+                  <Button
+                    key={h.id}
+                    size="sm"
+                    variant={
+                      store.ui.layouts.heroStyle === h.id ? "accent" : "outline"
+                    }
+                    onClick={() => patchLayout("heroStyle", h.id)}
+                  >
+                    {h.label}
+                  </Button>
+                ))}
+              </div>
+            </div>
+          ) : (
+            <div className="space-y-2">
+              <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-ink-muted">
+                Carousel Engine (3 Variants)
+              </p>
+              <div className="flex flex-wrap gap-2">
+                {CAROUSELS.map((c) => (
+                  <Button
+                    key={c.id}
+                    size="sm"
+                    variant={
+                      store.ui.layouts.carouselStyle === c.id
+                        ? "accent"
+                        : "outline"
+                    }
+                    onClick={() => patchLayout("carouselStyle", c.id)}
+                  >
+                    {c.label}
+                  </Button>
+                ))}
+              </div>
+            </div>
+          )}
+
           <div className="space-y-2">
             <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-ink-muted">
               Global Material Finish
@@ -134,31 +206,9 @@ export function DesignStudioDock() {
 
           <div className="space-y-2">
             <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-ink-muted">
-              Carousel Engine (3 Variants)
+              Header Architecture
             </p>
-            <div className="flex flex-wrap gap-2">
-              {CAROUSELS.map((c) => (
-                <Button
-                  key={c.id}
-                  size="sm"
-                  variant={
-                    store.ui.layouts.carouselStyle === c.id
-                      ? "primary"
-                      : "outline"
-                  }
-                  onClick={() => patchLayout("carouselStyle", c.id)}
-                >
-                  {c.label}
-                </Button>
-              ))}
-            </div>
-          </div>
-
-          <div className="space-y-2">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-ink-muted">
-              Header & Announcement
-            </p>
-            <div className="flex flex-wrap gap-2">
+            <div className="grid grid-cols-2 gap-2">
               {HEADERS.map((h) => (
                 <Button
                   key={h.id}
@@ -171,44 +221,6 @@ export function DesignStudioDock() {
                   onClick={() => patchLayout("headerStyle", h.id)}
                 >
                   {h.label}
-                </Button>
-              ))}
-            </div>
-            <div className="flex flex-wrap gap-2 pt-1">
-              {ANNOUNCEMENTS.map((a) => (
-                <Button
-                  key={a.id}
-                  size="sm"
-                  variant={
-                    store.ui.layouts.announcementStyle === a.id
-                      ? "accent"
-                      : "outline"
-                  }
-                  onClick={() => patchLayout("announcementStyle", a.id)}
-                >
-                  {a.label}
-                </Button>
-              ))}
-            </div>
-          </div>
-
-          <div className="space-y-2">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-ink-muted">
-              Mobile Bottom Dock (&lt; md)
-            </p>
-            <div className="flex flex-wrap gap-2">
-              {MOBILE_DOCKS.map((m) => (
-                <Button
-                  key={m.id}
-                  size="sm"
-                  variant={
-                    store.ui.layouts.mobileNavStyle === m.id
-                      ? "primary"
-                      : "outline"
-                  }
-                  onClick={() => patchLayout("mobileNavStyle", m.id)}
-                >
-                  {m.label}
                 </Button>
               ))}
             </div>

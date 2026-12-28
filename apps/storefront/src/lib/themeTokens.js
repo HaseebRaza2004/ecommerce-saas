@@ -19,6 +19,13 @@ const VALID_CAROUSELS = new Set([
   "depth_showcase",
 ]);
 
+const VALID_HEROES = new Set([
+  "architectural_editorial",
+  "centered_trifold",
+  "campaign_spotlight",
+  "bento_atelier",
+]);
+
 function safeHex(value, fallback) {
   if (typeof value !== "string") return fallback;
   const trimmed = value.trim();
@@ -122,6 +129,10 @@ export function normalizeStoreBootstrap(raw) {
     ? layouts.carousel_style
     : "cinematic_editorial";
 
+    const heroStyle = VALID_HEROES.has(layouts.hero_style)
+    ? layouts.hero_style
+    : "architectural_editorial";
+
   return {
     merchantId: raw?.merchant_id || "",
     storeName: raw?.store_name || "Store",
@@ -163,6 +174,7 @@ export function normalizeStoreBootstrap(raw) {
         headerStyle: layouts.header_style || "floating_island",
         mobileNavStyle: layouts.mobile_nav_style || "floating_pill",
         carouselStyle,
+        heroStyle,
         productCardStyle: layouts.product_card_style || "luxury",
         pdpStyle:
           layouts.pdp_style ||
@@ -175,7 +187,10 @@ export function normalizeStoreBootstrap(raw) {
         trackingStyle: layouts.tracking_style || "minimal_card",
       },
       landingPage: {
-        heroEngine: landing.hero_engine || "carousel",
+        heroEngine:
+          landing.hero_engine === "carousel"
+            ? "carousel"
+            : "single_image_banner",
         showFlashSale: landing.show_flash_sale !== false,
         showCategoryPills: landing.show_category_pills !== false,
         showPromoBanners: Boolean(landing.show_promo_banners),

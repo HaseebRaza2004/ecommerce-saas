@@ -396,7 +396,10 @@ h4 {
 [data-motion="minimal"] .sf-radar-dot::after,
 [data-motion="minimal"] .sf-ken-burns,
 [data-motion="minimal"] .sf-border-beam::before,
-[data-motion="minimal"] .sf-reveal-up {
+[data-motion="minimal"] .sf-reveal-up,
+[data-motion="minimal"] .sf-float-slow,
+[data-motion="minimal"] .sf-aura-breathe,
+[data-motion="minimal"] .sf-accent-text {
   animation: none !important;
 }
 
@@ -408,7 +411,10 @@ h4 {
   .sf-reveal-up,
   .sf-ken-burns,
   .sf-progress-bar,
-  .sf-border-beam::before {
+  .sf-border-beam::before,
+  .sf-float-slow,
+  .sf-aura-breathe,
+  .sf-accent-text {
     animation: none !important;
   }
   *,
@@ -417,4 +423,58 @@ h4 {
     scroll-behavior: auto !important;
     transition-duration: 0.01ms !important;
   }
+}
+
+/* Step 2C — VVIP Hero Motion (100% GPU transform/opacity) */
+@keyframes sf-float-slow {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -10px, 0);
+  }
+}
+
+@keyframes sf-aura-breathe {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 0.42;
+  }
+  50% {
+    transform: scale(1.08);
+    opacity: 0.65;
+  }
+}
+
+@keyframes sf-accent-glow {
+  0% {
+    background-position: 0% 50%;
+  }
+  100% {
+    background-position: 200% 50%;
+  }
+}
+
+.sf-float-slow {
+  animation: sf-float-slow 6s ease-in-out infinite;
+}
+
+.sf-aura-breathe {
+  animation: sf-aura-breathe 8s ease-in-out infinite;
+}
+
+.sf-accent-text {
+  background-image: linear-gradient(
+    95deg,
+    var(--accent) 0%,
+    color-mix(in srgb, var(--accent) 55%, var(--surface)) 50%,
+    var(--accent) 100%
+  );
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: sf-accent-glow 5.5s linear infinite;
 }

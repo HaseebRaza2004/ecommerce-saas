@@ -1,31 +1,22 @@
 import { Suspense } from "react";
 import { DynamicRouteMarker } from "@/components/foundation/DynamicRouteMarker";
 import { StorefrontHeaderShell } from "@/components/navigation/StorefrontHeaderShell";
+import { StorefrontHeroShell } from "@/components/hero/StorefrontHeroShell";
 import { StorefrontCarouselShell } from "@/components/carousel/StorefrontCarouselShell";
 import { DesignStudioDock } from "@/components/foundation/DesignStudioDock";
-import { fetchStoreCategories, fetchStoreProducts } from "@/lib/serverApi";
+import { fetchStoreCategories } from "@/lib/serverApi";
 
 async function StoreHomeContent({ params }) {
   const { domain } = await params;
-  const [catRes, prodRes] = await Promise.all([
-    fetchStoreCategories(domain),
-    fetchStoreProducts(domain, { limit: 6 }),
-  ]);
-
+  const catRes = await fetchStoreCategories(domain);
   const categories = Array.isArray(catRes?.data?.tree) ? catRes.data.tree : [];
-  const products = Array.isArray(prodRes?.data?.items)
-    ? prodRes.data.items
-    : [];
 
   return (
     <>
       <StorefrontHeaderShell categories={categories} activeTab="home" />
       <main className="flex-1 pb-24 md:pb-16">
-        <StorefrontCarouselShell
-          categories={categories}
-          products={products}
-          isPrimaryHero
-        />
+        <StorefrontHeroShell categories={categories} />
+        <StorefrontCarouselShell categories={categories} isPrimaryHero />
       </main>
       <DesignStudioDock />
     </>

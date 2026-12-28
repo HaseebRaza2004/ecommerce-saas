@@ -8,17 +8,16 @@ import { CarouselJsonLd } from "./shared/CarouselJsonLd";
 
 export function StorefrontCarouselShell({
   categories = [],
-  products = [],
   isPrimaryHero = true,
 }) {
   const { store } = useStore();
 
-  // Strict XOR rule: render Carousel only when hero_engine === "carousel"
+  // Strict XOR rule: render Carousel only when heroEngine === "carousel"
   if (store.ui.landingPage.heroEngine !== "carousel") {
     return null;
   }
 
-  const slides = normalizeCarouselSlides({ store, categories, products });
+  const slides = normalizeCarouselSlides({ store, categories });
   const ActiveCarousel =
     CAROUSEL_REGISTRY[store.ui.layouts.carouselStyle] ||
     CAROUSEL_REGISTRY.cinematic_editorial;
