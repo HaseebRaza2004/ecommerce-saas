@@ -11,6 +11,9 @@ import {
 } from "./registry";
 import { MobileMenuDrawer } from "./shared/MobileMenuDrawer";
 import { SpotlightSearchModal } from "./shared/SpotlightSearchModal";
+import { useIsClient } from "@/hooks/useIsClient";
+import { useCartStore } from "@/store/useCartStore";
+import { useWishlistStore } from "@/store/useWishlistStore";
 
 export function StorefrontHeaderShell({ categories = [], activeTab = "home" }) {
   const { store } = useStore();
@@ -20,6 +23,14 @@ export function StorefrontHeaderShell({ categories = [], activeTab = "home" }) {
   const [dismissedBar, setDismissedBar] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
+
+  const isClient = useIsClient();
+  const rawCartCount = useCartStore((s) =>
+    s.items.reduce((sum, item) => sum + item.quantity, 0),
+  );
+  const rawWishlistCount = useWishlistStore((s) => s.productIds.length);
+  const cartCount = isClient ? rawCartCount : 0;
+  const wishlistCount = isClient ? rawWishlistCount : 0;
 
   useEffect(() => {
     const onKey = (e) => {
@@ -69,7 +80,8 @@ export function StorefrontHeaderShell({ categories = [], activeTab = "home" }) {
       <ActiveHeader
         categories={categories}
         scrolled={scrolled}
-        cartCount={2}
+        cartCount={cartCount}
+        wishlistCount={wishlistCount}
         onOpenMenu={() => setMenuOpen(true)}
         onOpenSearch={() => setSearchOpen(true)}
         onOpenCart={handleOpenCart}
@@ -77,7 +89,7 @@ export function StorefrontHeaderShell({ categories = [], activeTab = "home" }) {
 
       <ActiveMobileDock
         activeTab={activeTab}
-        cartCount={2}
+        cartCount={cartCount}
         onOpenSearch={() => setSearchOpen(true)}
         onOpenCart={handleOpenCart}
       />

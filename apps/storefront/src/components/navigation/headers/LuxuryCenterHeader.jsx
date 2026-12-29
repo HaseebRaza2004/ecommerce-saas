@@ -12,6 +12,7 @@ export function LuxuryCenterHeader({
   categories = [],
   scrolled = false,
   cartCount = 0,
+  wishlistCount = 0,
   onOpenMenu,
   onOpenSearch,
   onOpenCart,
@@ -73,6 +74,7 @@ export function LuxuryCenterHeader({
           <HeaderActions
             showSearchIcon={false}
             cartCount={cartCount}
+            wishlistCount={wishlistCount}
             onOpenSearch={onOpenSearch}
             onOpenCart={onOpenCart}
           />

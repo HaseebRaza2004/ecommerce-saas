@@ -10,6 +10,7 @@ export function FloatingIslandHeader({
   categories = [],
   scrolled = false,
   cartCount = 0,
+  wishlistCount = 0,
   onOpenMenu,
   onOpenSearch,
   onOpenCart,
@@ -63,6 +64,7 @@ export function FloatingIslandHeader({
         <HeaderActions
           showSearchIcon={true}
           cartCount={cartCount}
+          wishlistCount={wishlistCount}
           onOpenSearch={onOpenSearch}
           onOpenCart={onOpenCart}
           variant="pill"

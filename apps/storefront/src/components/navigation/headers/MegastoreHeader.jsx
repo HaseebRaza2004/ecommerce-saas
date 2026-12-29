@@ -10,6 +10,7 @@ export function MegastoreHeader({
   categories = [],
   scrolled = false,
   cartCount = 0,
+  wishlistCount = 0,
   onOpenMenu,
   onOpenSearch,
   onOpenCart,
@@ -54,6 +55,7 @@ export function MegastoreHeader({
         <HeaderActions
           showSearchIcon={true}
           cartCount={cartCount}
+          wishlistCount={wishlistCount}
           onOpenSearch={onOpenSearch}
           onOpenCart={onOpenCart}
           variant="pill"

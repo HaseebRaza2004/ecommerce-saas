@@ -12,6 +12,7 @@ export function SplitEditorialHeader({
   categories = [],
   scrolled = false,
   cartCount = 0,
+  wishlistCount = 0,
   onOpenMenu,
   onOpenSearch,
   onOpenCart,
@@ -75,6 +76,7 @@ export function SplitEditorialHeader({
         <HeaderActions
           showSearchIcon={true}
           cartCount={cartCount}
+          wishlistCount={wishlistCount}
           onOpenSearch={onOpenSearch}
           onOpenCart={onOpenCart}
         />

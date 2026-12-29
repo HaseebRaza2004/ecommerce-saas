@@ -4,13 +4,21 @@ import { StorefrontHeaderShell } from "@/components/navigation/StorefrontHeaderS
 import { StorefrontHeroShell } from "@/components/hero/StorefrontHeroShell";
 import { StorefrontCarouselShell } from "@/components/carousel/StorefrontCarouselShell";
 import { StorefrontCategoryShell } from "@/components/categories/StorefrontCategoryShell";
+import { StorefrontProductGridShell } from "@/components/products/StorefrontProductGridShell";
 import { DesignStudioDock } from "@/components/foundation/DesignStudioDock";
-import { fetchStoreCategories } from "@/lib/serverApi";
+import { fetchStoreCategories, fetchStoreProducts } from "@/lib/serverApi";
 
 async function StoreHomeContent({ params }) {
   const { domain } = await params;
-  const catRes = await fetchStoreCategories(domain);
+  const [catRes, prodRes] = await Promise.all([
+    fetchStoreCategories(domain),
+    fetchStoreProducts(domain, { limit: 12 }),
+  ]);
+
   const categories = Array.isArray(catRes?.data?.tree) ? catRes.data.tree : [];
+  const products = Array.isArray(prodRes?.data?.items)
+    ? prodRes.data.items
+    : [];
 
   return (
     <>
@@ -19,6 +27,7 @@ async function StoreHomeContent({ params }) {
         <StorefrontHeroShell categories={categories} />
         <StorefrontCarouselShell categories={categories} isPrimaryHero />
         <StorefrontCategoryShell categories={categories} />
+        <StorefrontProductGridShell products={products} />
       </main>
       <DesignStudioDock />
     </>

@@ -60,6 +60,12 @@ const PALETTES = [
     surface: "#F8F6F1",
   },
 ];
+const PRODUCT_CARDS = [
+  { id: "superstore", label: "01 Superstore" },
+  { id: "luxury", label: "02 Luxury Atelier" },
+  { id: "bento_grid", label: "03 Bento Sculpted" },
+  { id: "cyber_tech", label: "04 Cyber Tech" },
+];
 
 export function DesignStudioDock() {
   const [open, setOpen] = useState(false);
@@ -130,6 +136,28 @@ export function DesignStudioDock() {
         title="Storefront Design Studio"
         widthClass="w-[min(24rem,92vw)]"
       >
+        <div className="space-y-2">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-ink-muted">
+            Step 2E · Product Cards (4 VVIP DNAs)
+          </p>
+          <div className="grid grid-cols-2 gap-2">
+            {PRODUCT_CARDS.map((card) => (
+              <Button
+                key={card.id}
+                size="sm"
+                variant={
+                  store.ui.layouts.productCardStyle === card.id
+                    ? "accent"
+                    : "outline"
+                }
+                onClick={() => patchLayout("productCardStyle", card.id)}
+              >
+                {card.label}
+              </Button>
+            ))}
+          </div>
+        </div>
+
         <div className="space-y-6 pb-8">
           <div className="space-y-2">
             <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-ink-muted">
@@ -302,4 +330,4 @@ export function DesignStudioDock() {
       </SlideOverDrawer>
     </>
   );
-};
+}

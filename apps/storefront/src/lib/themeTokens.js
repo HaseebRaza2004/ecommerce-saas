@@ -33,6 +33,13 @@ const VALID_CATEGORY_STYLES = new Set([
   "text_bar_interactive",
 ]);
 
+const VALID_CARD_STYLES = new Set([
+  "superstore",
+  "luxury",
+  "bento_grid",
+  "cyber_tech",
+]);
+
 function safeHex(value, fallback) {
   if (typeof value !== "string") return fallback;
   const trimmed = value.trim();
@@ -146,6 +153,10 @@ export function normalizeStoreBootstrap(raw) {
     ? layouts.hero_style
     : "architectural_editorial";
 
+  const productCardStyle = VALID_CARD_STYLES.has(layouts.product_card_style)
+    ? layouts.product_card_style
+    : "superstore";
+
   return {
     merchantId: raw?.merchant_id || "",
     storeName: raw?.store_name || "Store",
@@ -189,7 +200,7 @@ export function normalizeStoreBootstrap(raw) {
         carouselStyle,
         heroStyle,
         categoryStyle,
-        productCardStyle: layouts.product_card_style || "luxury",
+        productCardStyle,
         pdpStyle:
           layouts.pdp_style ||
           (ui.enableQuickViewModal === false
@@ -266,4 +277,4 @@ export function serializeThemeCss(theme, isRtl = false) {
     .map(([k, v]) => `${k}: ${v};`)
     .join(" ");
   return `:root { ${rules} }`;
-};
+}
