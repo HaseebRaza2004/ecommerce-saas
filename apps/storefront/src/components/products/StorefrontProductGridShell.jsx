@@ -25,8 +25,16 @@ export function StorefrontProductGridShell({ products = [] }) {
   const styleKey = store.ui.layouts.productCardStyle || "superstore";
   const ActiveCard =
     PRODUCT_CARD_REGISTRY[styleKey] || PRODUCT_CARD_REGISTRY.superstore;
-  const gridClass =
+  const baseGridClass =
     PRODUCT_GRID_CLASSES[styleKey] || PRODUCT_GRID_CLASSES.superstore;
+  const gridClass =
+    normalized.length === 1
+      ? "grid max-w-sm grid-cols-1 gap-5"
+      : normalized.length === 2
+        ? "grid max-w-3xl grid-cols-1 gap-5 sm:grid-cols-2"
+        : normalized.length === 3
+          ? "grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3"
+          : baseGridClass;
 
   return (
     <ErrorBoundary fallbackTitle="Products showcase temporarily unavailable.">

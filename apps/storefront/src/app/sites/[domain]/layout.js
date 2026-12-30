@@ -62,8 +62,6 @@ async function TenantShell({ params, children }) {
     <>
       <style dangerouslySetInnerHTML={{ __html: cssVars }} />
       <div
-        dir={isRtl ? "rtl" : "ltr"}
-        lang={store.localization.defaultLanguage}
         data-button-shape={store.ui.globalStyles.buttonShape}
         data-input-borders={store.ui.globalStyles.inputBorders}
         data-motion={store.ui.globalStyles.motionPreset}

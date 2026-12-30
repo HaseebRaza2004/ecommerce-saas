@@ -35,7 +35,7 @@ export function SuperstoreRetailCard({ product }) {
           <Link
             href={`/product/${product.slug}`}
             aria-label={product.title}
-            className="block size-full"
+            className="relative block size-full"
           >
             {imgUrl ? (
               <Image

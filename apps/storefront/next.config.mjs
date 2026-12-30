@@ -1,7 +1,7 @@
 /** @type {import('next').NextConfig} */
 const consoleOrigins = (
   process.env.ADMIN_CONSOLE_ORIGINS ||
-  "https://commercia-admin-console.vercel.app http://localhost:3000"
+  "https://commercia-admin-console.vercel.app http://localhost:3000 http://localhost:3001"
 )
   .split(",")
   .map((o) => o.trim())

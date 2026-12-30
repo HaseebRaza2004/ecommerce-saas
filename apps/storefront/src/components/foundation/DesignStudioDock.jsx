@@ -89,7 +89,11 @@ export function DesignStudioDock() {
   const patchLayout = (key, value) =>
     setStore((prev) => ({
       ...prev,
-      ui: { ...prev.ui, layouts: { ...prev.ui.layouts, [key]: value } },
+      ui: {
+        ...prev.ui,
+        ...(key === "flashSaleStyle" ? { previewDemoFlashDeals: true } : {}),
+        layouts: { ...prev.ui.layouts, [key]: value },
+      },
     }));
 
   const setEngine = (engine) =>
