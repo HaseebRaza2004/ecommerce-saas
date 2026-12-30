@@ -40,6 +40,17 @@ const VALID_CARD_STYLES = new Set([
   "cyber_tech",
 ]);
 
+const VALID_FLASH_STYLES = new Set([
+  "kinetic_deal_rail",
+  "editorial_spotlight_drop",
+]);
+const VALID_PROMO_STYLES = new Set([
+  "split_editorial_cta",
+  "cinematic_fullbleed_cta",
+  "dual_bento_promos",
+]);
+const VALID_FOOTER_STYLES = new Set(["editorial_flagship", "minimal_atelier"]);
+
 function safeHex(value, fallback) {
   if (typeof value !== "string") return fallback;
   const trimmed = value.trim();
@@ -112,13 +123,11 @@ export function normalizeStoreBootstrap(raw) {
   const bodyFont = FONT_VAR_MAP[nestedType.body_font]
     ? nestedType.body_font
     : fontFamily;
-
   const defaultLanguage = VALID_LANGS.has(
     loc.defaultLanguage || loc.default_language,
   )
     ? loc.defaultLanguage || loc.default_language
     : "en";
-
   const heroBanners = Array.isArray(ui.heroBanners)
     ? ui.heroBanners.filter(
         (item) =>
@@ -128,13 +137,11 @@ export function normalizeStoreBootstrap(raw) {
             typeof item.imageUrl === "string"),
       )
     : [];
-
   const categoryStyle = VALID_CATEGORY_STYLES.has(layouts.category_style)
     ? layouts.category_style
     : ui.categoryDisplayStyle === "text_bar"
       ? "text_bar_interactive"
       : "kinetic_accordion_bento";
-
   const buttonShape = inferButtonShape(borderRadius, globalStyles.button_shape);
   const inputBorders = VALID_INPUT_BORDERS.has(globalStyles.input_borders)
     ? globalStyles.input_borders
@@ -148,14 +155,21 @@ export function normalizeStoreBootstrap(raw) {
   const carouselStyle = VALID_CAROUSELS.has(layouts.carousel_style)
     ? layouts.carousel_style
     : "cinematic_editorial";
-
   const heroStyle = VALID_HEROES.has(layouts.hero_style)
     ? layouts.hero_style
     : "architectural_editorial";
-
   const productCardStyle = VALID_CARD_STYLES.has(layouts.product_card_style)
     ? layouts.product_card_style
     : "superstore";
+  const flashSaleStyle = VALID_FLASH_STYLES.has(layouts.flash_sale_style)
+    ? layouts.flash_sale_style
+    : "kinetic_deal_rail";
+  const promoBannerStyle = VALID_PROMO_STYLES.has(layouts.promo_banner_style)
+    ? layouts.promo_banner_style
+    : "split_editorial_cta";
+  const footerStyle = VALID_FOOTER_STYLES.has(layouts.footer_style)
+    ? layouts.footer_style
+    : "editorial_flagship";
 
   return {
     merchantId: raw?.merchant_id || "",
@@ -192,7 +206,8 @@ export function normalizeStoreBootstrap(raw) {
       announcementEndsAt: ui.announcementEndsAt || null,
       heroBanners,
       enableQuickViewModal: ui.enableQuickViewModal !== false,
-      enableWhatsappFloatingButton: Boolean(ui.enableWhatsappFloatingButton),
+      enableWhatsappFloatingButton: ui.enableWhatsappFloatingButton !== false,
+      flashSaleEndsAt: ui.flashSaleEndsAt || null,
       layouts: {
         announcementStyle: layouts.announcement_style || "cta_pill_bar",
         headerStyle: layouts.header_style || "floating_island",
@@ -201,6 +216,9 @@ export function normalizeStoreBootstrap(raw) {
         heroStyle,
         categoryStyle,
         productCardStyle,
+        flashSaleStyle,
+        promoBannerStyle,
+        footerStyle,
         pdpStyle:
           layouts.pdp_style ||
           (ui.enableQuickViewModal === false
@@ -218,7 +236,7 @@ export function normalizeStoreBootstrap(raw) {
             : "single_image_banner",
         showFlashSale: landing.show_flash_sale !== false,
         showCategoryPills: landing.show_category_pills !== false,
-        showPromoBanners: Boolean(landing.show_promo_banners),
+        showPromoBanners: landing.show_promo_banners !== false,
         showJustForYou: landing.show_just_for_you !== false,
       },
       globalStyles: {

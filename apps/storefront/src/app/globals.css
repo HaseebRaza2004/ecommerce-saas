@@ -570,3 +570,26 @@ h4 {
   backdrop-filter: blur(var(--mat-blur));
   -webkit-backdrop-filter: blur(var(--mat-blur));
 }
+
+/* Step 2F — Flash Sale Urgency Bar & Floating CTA Motion */
+@keyframes sf-wa-float {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -4px, 0);
+  }
+}
+
+.sf-wa-float {
+  animation: sf-wa-float 4.2s ease-in-out infinite;
+}
+
+.sf-stock-bar {
+  background: linear-gradient(
+    90deg,
+    var(--accent),
+    color-mix(in srgb, var(--accent) 55%, var(--primary))
+  );
+}

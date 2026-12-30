@@ -4,7 +4,12 @@ import { StorefrontHeaderShell } from "@/components/navigation/StorefrontHeaderS
 import { StorefrontHeroShell } from "@/components/hero/StorefrontHeroShell";
 import { StorefrontCarouselShell } from "@/components/carousel/StorefrontCarouselShell";
 import { StorefrontCategoryShell } from "@/components/categories/StorefrontCategoryShell";
+import { StorefrontFlashSaleShell } from "@/components/flash-sale/StorefrontFlashSaleShell";
 import { StorefrontProductGridShell } from "@/components/products/StorefrontProductGridShell";
+import { StorefrontPromoBannerShell } from "@/components/promo/StorefrontPromoBannerShell";
+import { StoreTrustBar } from "@/components/promo/StoreTrustBar";
+import { StorefrontFooterShell } from "@/components/footer/StorefrontFooterShell";
+import { WhatsAppFloatingCta } from "@/components/footer/WhatsAppFloatingCta";
 import { DesignStudioDock } from "@/components/foundation/DesignStudioDock";
 import { fetchStoreCategories, fetchStoreProducts } from "@/lib/serverApi";
 
@@ -23,12 +28,17 @@ async function StoreHomeContent({ params }) {
   return (
     <>
       <StorefrontHeaderShell categories={categories} activeTab="home" />
-      <main className="flex-1 pb-24 md:pb-16">
+      <main className="flex-1">
         <StorefrontHeroShell categories={categories} />
         <StorefrontCarouselShell categories={categories} isPrimaryHero />
         <StorefrontCategoryShell categories={categories} />
+        <StorefrontFlashSaleShell products={products} />
         <StorefrontProductGridShell products={products} />
+        <StorefrontPromoBannerShell />
+        <StoreTrustBar />
       </main>
+      <StorefrontFooterShell categories={categories} />
+      <WhatsAppFloatingCta />
       <DesignStudioDock />
     </>
   );

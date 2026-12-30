@@ -66,6 +66,19 @@ const PRODUCT_CARDS = [
   { id: "bento_grid", label: "03 Bento Sculpted" },
   { id: "cyber_tech", label: "04 Cyber Tech" },
 ];
+const FLASH_STYLES = [
+  { id: "kinetic_deal_rail", label: "01 Deal Rail" },
+  { id: "editorial_spotlight_drop", label: "02 Split Drop" },
+];
+const PROMO_STYLES = [
+  { id: "split_editorial_cta", label: "01 Split CTA" },
+  { id: "cinematic_fullbleed_cta", label: "02 Fullbleed" },
+  { id: "dual_bento_promos", label: "03 Dual Bento" },
+];
+const FOOTER_STYLES = [
+  { id: "editorial_flagship", label: "01 Editorial" },
+  { id: "minimal_atelier", label: "02 Minimal" },
+];
 
 export function DesignStudioDock() {
   const [open, setOpen] = useState(false);
@@ -136,6 +149,59 @@ export function DesignStudioDock() {
         title="Storefront Design Studio"
         widthClass="w-[min(24rem,92vw)]"
       >
+        <div className="space-y-2 border-t border-border-subtle pt-4">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-ink-muted">
+            Step 2F · Flash Sale, Promo & Footer
+          </p>
+          <div className="grid grid-cols-2 gap-2">
+            {FLASH_STYLES.map((item) => (
+              <Button
+                key={item.id}
+                size="sm"
+                variant={
+                  store.ui.layouts.flashSaleStyle === item.id
+                    ? "accent"
+                    : "outline"
+                }
+                onClick={() => patchLayout("flashSaleStyle", item.id)}
+              >
+                {item.label}
+              </Button>
+            ))}
+          </div>
+          <div className="grid grid-cols-3 gap-1.5 pt-1">
+            {PROMO_STYLES.map((item) => (
+              <Button
+                key={item.id}
+                size="sm"
+                variant={
+                  store.ui.layouts.promoBannerStyle === item.id
+                    ? "primary"
+                    : "outline"
+                }
+                onClick={() => patchLayout("promoBannerStyle", item.id)}
+              >
+                {item.label}
+              </Button>
+            ))}
+          </div>
+          <div className="grid grid-cols-2 gap-2 pt-1">
+            {FOOTER_STYLES.map((item) => (
+              <Button
+                key={item.id}
+                size="sm"
+                variant={
+                  store.ui.layouts.footerStyle === item.id
+                    ? "accent"
+                    : "outline"
+                }
+                onClick={() => patchLayout("footerStyle", item.id)}
+              >
+                {item.label}
+              </Button>
+            ))}
+          </div>
+        </div>
         <div className="space-y-2">
           <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-ink-muted">
             Step 2E · Product Cards (4 VVIP DNAs)
