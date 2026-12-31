@@ -32,7 +32,7 @@ export async function generateMetadata({ params }) {
   };
 }
 
-async function TenantShell({ params, children }) {
+async function TenantShell({ params, children, modal }) {
   const { domain } = await params;
   const reqHeaders = await headers();
   const visitorCountry = resolveVisitorCountry(reqHeaders);
@@ -66,10 +66,11 @@ async function TenantShell({ params, children }) {
         data-input-borders={store.ui.globalStyles.inputBorders}
         data-motion={store.ui.globalStyles.motionPreset}
         data-surface-style={store.ui.globalStyles.surfaceStyle}
-        className="sf-ambient-canvas flex min-h-dvh flex-col bg-surface text-ink"
+        className="sf-ambient-canvas min-h-dvh bg-surface text-ink"
       >
         <StoreProviders initialStore={store} visitorCountry={visitorCountry}>
           {children}
+          {modal}
         </StoreProviders>
       </div>
     </>
@@ -85,10 +86,12 @@ function BootFallback() {
   );
 }
 
-export default function TenantLayout({ params, children }) {
+export default function TenantLayout({ params, children, modal }) {
   return (
     <Suspense fallback={<BootFallback />}>
-      <TenantShell params={params}>{children}</TenantShell>
+      <TenantShell params={params} modal={modal}>
+        {children}
+      </TenantShell>
     </Suspense>
   );
-}
+};

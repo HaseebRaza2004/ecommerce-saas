@@ -66,11 +66,34 @@ export async function fetchStoreCategories(domain) {
   });
 }
 
-export async function fetchStoreProducts(domain, { limit = 6 } = {}) {
+export async function fetchStoreProducts(
+  domain,
+  { categoryId = "all", page = 1, limit = 24 } = {},
+) {
   return serverStoreFetch(API_ENDPOINTS.PRODUCTS.LIST, {
     domain,
-    query: { page: 1, limit },
+    query: { categoryId, page, limit },
     revalidate: 60,
     tags: [`tenant:${domain}`, `tenant:${domain}:products`],
+  });
+}
+
+export async function fetchProductDetail(domain, slugOrId) {
+  return serverStoreFetch(API_ENDPOINTS.PRODUCTS.DETAIL(slugOrId), {
+    domain,
+    revalidate: 60,
+    tags: [
+      `tenant:${domain}`,
+      `tenant:${domain}:products`,
+      `tenant:${domain}:product:${slugOrId}`,
+    ],
+  });
+}
+
+export async function fetchProductReviews(domain, productId) {
+  return serverStoreFetch(API_ENDPOINTS.REVIEWS.BY_PRODUCT(productId), {
+    domain,
+    revalidate: 60,
+    tags: [`tenant:${domain}`, `tenant:${domain}:reviews:${productId}`],
   });
 }

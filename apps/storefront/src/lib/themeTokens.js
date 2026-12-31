@@ -50,6 +50,11 @@ const VALID_PROMO_STYLES = new Set([
   "dual_bento_promos",
 ]);
 const VALID_FOOTER_STYLES = new Set(["editorial_flagship", "minimal_atelier"]);
+const VALID_PDP_STYLES = new Set([
+  "full_page",
+  "quick_view_modal",
+  "side_drawer",
+]);
 
 function safeHex(value, fallback) {
   if (typeof value !== "string") return fallback;
@@ -170,6 +175,11 @@ export function normalizeStoreBootstrap(raw) {
   const footerStyle = VALID_FOOTER_STYLES.has(layouts.footer_style)
     ? layouts.footer_style
     : "editorial_flagship";
+    const pdpStyle = VALID_PDP_STYLES.has(layouts.pdp_style)
+    ? layouts.pdp_style
+    : ui.enableQuickViewModal === false
+      ? "full_page"
+      : "quick_view_modal";
 
   return {
     merchantId: raw?.merchant_id || "",
@@ -219,11 +229,7 @@ export function normalizeStoreBootstrap(raw) {
         flashSaleStyle,
         promoBannerStyle,
         footerStyle,
-        pdpStyle:
-          layouts.pdp_style ||
-          (ui.enableQuickViewModal === false
-            ? "full_page"
-            : "quick_view_modal"),
+        pdpStyle,
         cartStyle: layouts.cart_style || "slide_drawer",
         checkoutStyle: layouts.checkout_style || "split_view",
         orderSuccessStyle: layouts.order_success_style || "paper_receipt",

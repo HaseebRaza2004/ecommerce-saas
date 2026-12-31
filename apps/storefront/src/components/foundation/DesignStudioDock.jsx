@@ -79,6 +79,11 @@ const FOOTER_STYLES = [
   { id: "editorial_flagship", label: "01 Editorial" },
   { id: "minimal_atelier", label: "02 Minimal" },
 ];
+const PDP_MODES = [
+  { id: "quick_view_modal", label: "01 Modal" },
+  { id: "side_drawer", label: "02 Drawer" },
+  { id: "full_page", label: "03 Full Page" },
+];
 
 export function DesignStudioDock() {
   const [open, setOpen] = useState(false);
@@ -153,6 +158,26 @@ export function DesignStudioDock() {
         title="Storefront Design Studio"
         widthClass="w-[min(24rem,92vw)]"
       >
+        <div className="space-y-2 border-t border-border-subtle pt-4">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-ink-muted">
+            Step 3 · 3-Way PDP Mode (Click Any Product)
+          </p>
+          <div className="grid grid-cols-3 gap-1.5">
+            {PDP_MODES.map((mode) => (
+              <Button
+                key={mode.id}
+                size="sm"
+                variant={
+                  store.ui.layouts.pdpStyle === mode.id ? "accent" : "outline"
+                }
+                onClick={() => patchLayout("pdpStyle", mode.id)}
+              >
+                {mode.label}
+              </Button>
+            ))}
+          </div>
+        </div>
+
         <div className="space-y-2 border-t border-border-subtle pt-4">
           <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-ink-muted">
             Step 2F · Flash Sale, Promo & Footer

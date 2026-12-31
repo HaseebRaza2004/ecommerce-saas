@@ -89,4 +89,43 @@ export function normalizeProducts(rawProducts = []) {
         variants,
       };
     });
+}
+
+export function normalizeSingleProduct(rawProduct, fallbackSlug = "") {
+  if (rawProduct && rawProduct.title) {
+    const normalized = normalizeProducts([rawProduct])[0];
+    return {
+      ...normalized,
+      categories: Array.isArray(rawProduct.categories)
+        ? rawProduct.categories
+        : [],
+      dimensions: rawProduct.dimensions || null,
+      weightGrams: Number(rawProduct.weightGrams ?? 500),
+      isDemoFallback: false,
+    };
+  }
+
+  if (fallbackSlug) {
+    const demoMatch = DEMO_PRODUCTS.find(
+      (p) => p.slug === fallbackSlug || p.id === fallbackSlug,
+    );
+    if (demoMatch) {
+      const normalized = normalizeProducts([demoMatch])[0];
+      return {
+        ...normalized,
+        categories: [
+          {
+            id: `cat-${demoMatch.categoryName.toLowerCase()}`,
+            name: demoMatch.categoryName,
+            slug: demoMatch.categoryName.toLowerCase().replace(/\s+/g, "-"),
+          },
+        ],
+        dimensions: null,
+        weightGrams: demoMatch.variants[0]?.weightGrams ?? 500,
+        isDemoFallback: true,
+      };
+    }
+  }
+
+  return null;
 };
