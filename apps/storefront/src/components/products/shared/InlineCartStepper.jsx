@@ -53,6 +53,7 @@ export function InlineCartStepper({
     pushToast({
       title: t("products.addedToast"),
       description: `${product.title} · ${variant.title}`,
+      tone: "success",
       duration: 2200,
     });
   };

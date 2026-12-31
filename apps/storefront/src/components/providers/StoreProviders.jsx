@@ -4,6 +4,7 @@ import { StoreProvider } from "@/context/StoreContext";
 import { LocaleProvider } from "@/context/LocaleContext";
 import { CurrencyProvider } from "@/context/CurrencyContext";
 import { ToastProvider } from "@/context/ToastContext";
+import { StorefrontCartShell } from "@/components/cart/StorefrontCartShell";
 
 export function StoreProviders({
   initialStore,
@@ -23,7 +24,10 @@ export function StoreProviders({
             initialStore.localization.enableAutoGeoCurrency
           }
         >
-          <ToastProvider>{children}</ToastProvider>
+          <ToastProvider>
+            {children}
+            <StorefrontCartShell />
+          </ToastProvider>
         </CurrencyProvider>
       </LocaleProvider>
     </StoreProvider>

@@ -593,3 +593,51 @@ h4 {
     color-mix(in srgb, var(--accent) 55%, var(--primary))
   );
 }
+
+/* Step 4 — Toast & Dynamic Island Cart GPU Motion */
+@keyframes sf-toast-in {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 12px, 0) scale(0.96);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes sf-toast-drain {
+  0% {
+    transform: scaleX(1);
+  }
+  100% {
+    transform: scaleX(0);
+  }
+}
+
+@keyframes sf-island-expand {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 18px, 0) scale(0.94);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.sf-toast-in {
+  animation: sf-toast-in 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.sf-toast-bar {
+  transform-origin: left center;
+  animation: sf-toast-drain var(--sf-toast-duration, 3600ms) linear forwards;
+}
+[dir="rtl"] .sf-toast-bar {
+  transform-origin: right center;
+}
+
+.sf-island-expand {
+  animation: sf-island-expand 300ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}

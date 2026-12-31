@@ -84,6 +84,12 @@ const PDP_MODES = [
   { id: "side_drawer", label: "02 Drawer" },
   { id: "full_page", label: "03 Full Page" },
 ];
+const CART_MODES = [
+  { id: "slide_drawer", label: "01 Slide Drawer" },
+  { id: "dynamic_island", label: "02 Dynamic Island" },
+  { id: "header_popover", label: "03 Luxury Popover" },
+  { id: "glass_modal", label: "04 Glass Modal" },
+];
 
 export function DesignStudioDock() {
   const [open, setOpen] = useState(false);
@@ -158,6 +164,26 @@ export function DesignStudioDock() {
         title="Storefront Design Studio"
         widthClass="w-[min(24rem,92vw)]"
       >
+        <div className="space-y-2 border-t border-border-subtle pt-4">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-ink-muted">
+            Step 4 · 4-Way Modern Cart Engine
+          </p>
+          <div className="grid grid-cols-2 gap-2">
+            {CART_MODES.map((mode) => (
+              <Button
+                key={mode.id}
+                size="sm"
+                variant={
+                  store.ui.layouts.cartStyle === mode.id ? "accent" : "outline"
+                }
+                onClick={() => patchLayout("cartStyle", mode.id)}
+              >
+                {mode.label}
+              </Button>
+            ))}
+          </div>
+        </div>
+
         <div className="space-y-2 border-t border-border-subtle pt-4">
           <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-ink-muted">
             Step 3 · 3-Way PDP Mode (Click Any Product)

@@ -55,6 +55,12 @@ const VALID_PDP_STYLES = new Set([
   "quick_view_modal",
   "side_drawer",
 ]);
+const VALID_CART_STYLES = new Set([
+  "slide_drawer",
+  "dynamic_island",
+  "header_popover",
+  "glass_modal",
+]);
 
 function safeHex(value, fallback) {
   if (typeof value !== "string") return fallback;
@@ -175,11 +181,14 @@ export function normalizeStoreBootstrap(raw) {
   const footerStyle = VALID_FOOTER_STYLES.has(layouts.footer_style)
     ? layouts.footer_style
     : "editorial_flagship";
-    const pdpStyle = VALID_PDP_STYLES.has(layouts.pdp_style)
+  const pdpStyle = VALID_PDP_STYLES.has(layouts.pdp_style)
     ? layouts.pdp_style
     : ui.enableQuickViewModal === false
       ? "full_page"
       : "quick_view_modal";
+  const cartStyle = VALID_CART_STYLES.has(layouts.cart_style)
+    ? layouts.cart_style
+    : "slide_drawer";
 
   return {
     merchantId: raw?.merchant_id || "",
@@ -230,7 +239,7 @@ export function normalizeStoreBootstrap(raw) {
         promoBannerStyle,
         footerStyle,
         pdpStyle,
-        cartStyle: layouts.cart_style || "slide_drawer",
+        cartStyle,
         checkoutStyle: layouts.checkout_style || "split_view",
         orderSuccessStyle: layouts.order_success_style || "paper_receipt",
         trackingStyle: layouts.tracking_style || "minimal_card",

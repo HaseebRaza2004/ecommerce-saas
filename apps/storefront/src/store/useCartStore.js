@@ -7,6 +7,30 @@ export const useCartStore = create(
   persist(
     (set) => ({
       items: [],
+      isOpen: false,
+      promoCode: "",
+      shippingDestination: { country: "PK", city: "Karachi" },
+
+      openCart: () => set({ isOpen: true }),
+      closeCart: () => set({ isOpen: false }),
+      toggleCart: () => set((s) => ({ isOpen: !s.isOpen })),
+
+      setPromoCode: (code) =>
+        set({
+          promoCode: String(code || "")
+            .trim()
+            .toUpperCase(),
+        }),
+
+      setShippingDestination: (dest) =>
+        set((s) => ({
+          shippingDestination: {
+            country: String(dest?.country || s.shippingDestination.country)
+              .trim()
+              .toUpperCase(),
+            city: String(dest?.city ?? s.shippingDestination.city).trim(),
+          },
+        })),
 
       addItem: (item) =>
         set((state) => {
@@ -64,11 +88,15 @@ export const useCartStore = create(
           items: state.items.filter((i) => i.variantId !== variantId),
         })),
 
-      clearCart: () => set({ items: [] }),
+      clearCart: () => set({ items: [], promoCode: "" }),
     }),
     {
       name: "sf_guest_cart_v1",
-      partialize: (state) => ({ items: state.items }),
+      partialize: (state) => ({
+        items: state.items,
+        promoCode: state.promoCode,
+        shippingDestination: state.shippingDestination,
+      }),
     },
   ),
 );

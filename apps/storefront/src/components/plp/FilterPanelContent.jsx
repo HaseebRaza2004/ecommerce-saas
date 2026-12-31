@@ -165,4 +165,4 @@ export function FilterPanelContent({
       </Button>
     </div>
   );
-}l
+};

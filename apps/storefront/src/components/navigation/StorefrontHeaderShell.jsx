@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from "react";
 import { useStore } from "@/context/StoreContext";
-import { useToast } from "@/context/ToastContext";
 import { useScrolled } from "@/hooks/useScrolled";
 import {
   ANNOUNCEMENT_REGISTRY,
@@ -17,7 +16,6 @@ import { useWishlistStore } from "@/store/useWishlistStore";
 
 export function StorefrontHeaderShell({ categories = [], activeTab = "home" }) {
   const { store } = useStore();
-  const { pushToast } = useToast();
   const scrolled = useScrolled(24);
 
   const [dismissedBar, setDismissedBar] = useState(false);
@@ -28,6 +26,7 @@ export function StorefrontHeaderShell({ categories = [], activeTab = "home" }) {
   const rawCartCount = useCartStore((s) =>
     s.items.reduce((sum, item) => sum + item.quantity, 0),
   );
+  const toggleCart = useCartStore((s) => s.toggleCart);
   const rawWishlistCount = useWishlistStore((s) => s.productIds.length);
   const cartCount = isClient ? rawCartCount : 0;
   const wishlistCount = isClient ? rawWishlistCount : 0;
@@ -56,13 +55,6 @@ export function StorefrontHeaderShell({ categories = [], activeTab = "home" }) {
     MOBILE_NAV_REGISTRY[store.ui.layouts.mobileNavStyle] ||
     MOBILE_NAV_REGISTRY.floating_pill;
 
-  const handleOpenCart = () => {
-    pushToast({
-      title: "Cart Engine Ready in Step 4",
-      description: "Header cart trigger is live and wired.",
-    });
-  };
-
   return (
     <>
       {store.ui.showAnnouncementBar &&
@@ -84,14 +76,14 @@ export function StorefrontHeaderShell({ categories = [], activeTab = "home" }) {
         wishlistCount={wishlistCount}
         onOpenMenu={() => setMenuOpen(true)}
         onOpenSearch={() => setSearchOpen(true)}
-        onOpenCart={handleOpenCart}
+        onOpenCart={toggleCart}
       />
 
       <ActiveMobileDock
         activeTab={activeTab}
         cartCount={cartCount}
         onOpenSearch={() => setSearchOpen(true)}
-        onOpenCart={handleOpenCart}
+        onOpenCart={toggleCart}
       />
 
       <MobileMenuDrawer
