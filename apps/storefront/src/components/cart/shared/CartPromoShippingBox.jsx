@@ -15,7 +15,10 @@ const COUNTRIES = [
   { value: "US", label: "United States (US)" },
 ];
 
-export function CartPromoShippingBox({ pricing }) {
+export function CartPromoShippingBox({
+  pricing,
+  showShippingEstimator = true,
+}) {
   const { t } = useLocale();
   const { pushToast } = useToast();
   const promoCode = useCartStore((s) => s.promoCode);
@@ -26,8 +29,7 @@ export function CartPromoShippingBox({ pricing }) {
   const [promoDraft, setPromoDraft] = useState(promoCode);
   const [cityDraft, setCityDraft] = useState(destination.city);
 
-  const applyPromo = (e) => {
-    e.preventDefault();
+  const applyPromo = () => {
     const cleaned = promoDraft.trim().toUpperCase();
     if (!cleaned) return;
     setPromoCode(cleaned);
@@ -39,19 +41,32 @@ export function CartPromoShippingBox({ pricing }) {
     });
   };
 
-  const updateShipping = (e) => {
-    e.preventDefault();
+  const updateShipping = () => {
     setShippingDestination({
       country: destination.country,
       city: cityDraft.trim() || "Karachi",
     });
   };
 
+  const handlePromoKeyDown = (e) => {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      applyPromo();
+    }
+  };
+
+  const handleCityKeyDown = (e) => {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      updateShipping();
+    }
+  };
+
   return (
     <div className="space-y-3">
-      {/* Bento Cell A: Promo Code Evaluator */}
+      {/* Bento Cell A: Promo Code Evaluator (Form-safe inside Checkout) */}
       <div className="sf-surface-muted rounded-2xl p-3.5 text-start">
-        <form onSubmit={applyPromo} className="flex items-center gap-2">
+        <div className="flex items-center gap-2">
           <div className="relative flex-1">
             <Tag className="pointer-events-none absolute inset-s-3 top-1/2 size-3.5 -translate-y-1/2 text-ink-muted" />
             <input
@@ -59,19 +74,21 @@ export function CartPromoShippingBox({ pricing }) {
               dir="ltr"
               value={promoDraft}
               onChange={(e) => setPromoDraft(e.target.value.toUpperCase())}
+              onKeyDown={handlePromoKeyDown}
               placeholder={t("cart.promoPlaceholder")}
               className="h-9 w-full rounded-full bg-surface ps-8 pe-3 text-xs font-medium uppercase tracking-wider text-ink placeholder:normal-case placeholder:tracking-normal placeholder:text-ink-muted focus:outline-none focus:ring-1 focus:ring-primary"
             />
           </div>
           <Button
-            type="submit"
+            type="button"
             size="sm"
             variant="primary"
+            onClick={applyPromo}
             className="h-9 px-4"
           >
             {t("cart.promoApply")}
           </Button>
-        </form>
+        </div>
 
         {pricing.appliedPromo ? (
           <div className="mt-2.5 flex items-center justify-between rounded-full bg-primary-soft px-3 py-1 text-[11px] font-semibold text-primary">
@@ -102,48 +119,49 @@ export function CartPromoShippingBox({ pricing }) {
         ) : null}
       </div>
 
-      {/* Bento Cell B: Live Shipping Estimator */}
-      <div className="sf-surface-muted rounded-2xl p-3.5 text-start">
-        <div className="mb-2.5 flex items-center justify-between gap-2">
-          <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.16em] text-ink-muted">
-            <MapPin className="size-3.5 text-accent" />
-            {t("cart.shippingEstimator")}
-          </span>
-          {pricing.shippingData?.courier_name ? (
-            <span className="text-[11px] font-medium text-ink">
-              {t("cart.courierPrefix")} {pricing.shippingData.courier_name}
+      {/* Bento Cell B: Live Shipping Estimator (Shown in Cart Drawer/Modal) */}
+      {showShippingEstimator ? (
+        <div className="sf-surface-muted rounded-2xl p-3.5 text-start">
+          <div className="mb-2.5 flex items-center justify-between gap-2">
+            <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.16em] text-ink-muted">
+              <MapPin className="size-3.5 text-accent" />
+              {t("cart.shippingEstimator")}
             </span>
-          ) : null}
-        </div>
+            {pricing.shippingData?.courier_name ? (
+              <span className="text-[11px] font-medium text-ink">
+                {t("cart.courierPrefix")} {pricing.shippingData.courier_name}
+              </span>
+            ) : null}
+          </div>
 
-        <form
-          onSubmit={updateShipping}
-          className="grid grid-cols-[1fr_1fr_auto] gap-2"
-        >
-          <Select
-            options={COUNTRIES}
-            value={destination.country}
-            onChange={(val) =>
-              setShippingDestination({ country: val, city: cityDraft })
-            }
-          />
-          <input
-            type="text"
-            value={cityDraft}
-            onChange={(e) => setCityDraft(e.target.value)}
-            placeholder={t("cart.cityPlaceholder")}
-            className="h-11 w-full rounded-ui border border-border-subtle bg-surface px-3 text-xs text-ink placeholder:text-ink-muted focus:border-primary focus:outline-none"
-          />
-          <Button
-            type="submit"
-            size="sm"
-            variant="secondary"
-            className="h-11 px-3.5"
-          >
-            {t("cart.estimateCta")}
-          </Button>
-        </form>
-      </div>
+          <div className="grid grid-cols-[1fr_1fr_auto] gap-2">
+            <Select
+              options={COUNTRIES}
+              value={destination.country}
+              onChange={(val) =>
+                setShippingDestination({ country: val, city: cityDraft })
+              }
+            />
+            <input
+              type="text"
+              value={cityDraft}
+              onChange={(e) => setCityDraft(e.target.value)}
+              onKeyDown={handleCityKeyDown}
+              placeholder={t("cart.cityPlaceholder")}
+              className="h-11 w-full rounded-ui border border-border-subtle bg-surface px-3 text-xs text-ink placeholder:text-ink-muted focus:border-primary focus:outline-none"
+            />
+            <Button
+              type="button"
+              size="sm"
+              variant="secondary"
+              onClick={updateShipping}
+              className="h-11 px-3.5"
+            >
+              {t("cart.estimateCta")}
+            </Button>
+          </div>
+        </div>
+      ) : null}
     </div>
   );
 };

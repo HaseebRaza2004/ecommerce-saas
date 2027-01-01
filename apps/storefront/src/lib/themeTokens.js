@@ -61,6 +61,17 @@ const VALID_CART_STYLES = new Set([
   "header_popover",
   "glass_modal",
 ]);
+const VALID_CHECKOUT_STYLES = new Set([
+  "split_view",
+  "progressive_accordion",
+  "tabbed_card",
+]);
+const VALID_SUCCESS_STYLES = new Set([
+  "paper_receipt",
+  "bento_tracker",
+  "glass_upsell",
+]);
+const VALID_TRACKING_STYLES = new Set(["minimal_card", "boarding_pass"]);
 
 function safeHex(value, fallback) {
   if (typeof value !== "string") return fallback;
@@ -189,6 +200,17 @@ export function normalizeStoreBootstrap(raw) {
   const cartStyle = VALID_CART_STYLES.has(layouts.cart_style)
     ? layouts.cart_style
     : "slide_drawer";
+  const checkoutStyle = VALID_CHECKOUT_STYLES.has(layouts.checkout_style)
+    ? layouts.checkout_style
+    : "split_view";
+  const orderSuccessStyle = VALID_SUCCESS_STYLES.has(
+    layouts.order_success_style,
+  )
+    ? layouts.order_success_style
+    : "paper_receipt";
+  const trackingStyle = VALID_TRACKING_STYLES.has(layouts.tracking_style)
+    ? layouts.tracking_style
+    : "minimal_card";
 
   return {
     merchantId: raw?.merchant_id || "",
@@ -240,9 +262,9 @@ export function normalizeStoreBootstrap(raw) {
         footerStyle,
         pdpStyle,
         cartStyle,
-        checkoutStyle: layouts.checkout_style || "split_view",
-        orderSuccessStyle: layouts.order_success_style || "paper_receipt",
-        trackingStyle: layouts.tracking_style || "minimal_card",
+        checkoutStyle,
+        orderSuccessStyle,
+        trackingStyle,
       },
       landingPage: {
         heroEngine:

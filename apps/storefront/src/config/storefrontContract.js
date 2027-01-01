@@ -49,6 +49,16 @@ export const STOREFRONT_UI_CONTRACT = Object.freeze({
       "dual_bento_promos",
     ],
     footer_style: ["editorial_flagship", "minimal_atelier"],
+    pdp_style: ["quick_view_modal", "side_drawer", "full_page"],
+    cart_style: [
+      "slide_drawer",
+      "dynamic_island",
+      "header_popover",
+      "glass_modal",
+    ],
+    checkout_style: ["split_view", "progressive_accordion", "tabbed_card"],
+    order_success_style: ["paper_receipt", "bento_tracker", "glass_upsell"],
+    tracking_style: ["minimal_card", "boarding_pass"],
   }),
 
   landingPageToggles: Object.freeze({

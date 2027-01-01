@@ -90,6 +90,20 @@ const CART_MODES = [
   { id: "header_popover", label: "03 Luxury Popover" },
   { id: "glass_modal", label: "04 Glass Modal" },
 ];
+const CHECKOUT_MODES = [
+  { id: "split_view", label: "01 Split 70/30" },
+  { id: "progressive_accordion", label: "02 Accordion" },
+  { id: "tabbed_card", label: "03 App Tabs" },
+];
+const SUCCESS_MODES = [
+  { id: "paper_receipt", label: "01 3D Receipt" },
+  { id: "bento_tracker", label: "02 Bento Map" },
+  { id: "glass_upsell", label: "03 60s Upsell" },
+];
+const TRACKING_MODES = [
+  { id: "minimal_card", label: "01 Apple Card" },
+  { id: "boarding_pass", label: "02 Boarding Pass" },
+];
 
 export function DesignStudioDock() {
   const [open, setOpen] = useState(false);
@@ -164,6 +178,56 @@ export function DesignStudioDock() {
         title="Storefront Design Studio"
         widthClass="w-[min(24rem,92vw)]"
       >
+        <div className="space-y-2 border-t border-border-subtle pt-4">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-ink-muted">
+            Step 5 · Checkout, Success & Tracking
+          </p>
+          <div className="grid grid-cols-3 gap-1.5">
+            {CHECKOUT_MODES.map((m) => (
+              <Button
+                key={m.id}
+                size="sm"
+                variant={
+                  store.ui.layouts.checkoutStyle === m.id ? "accent" : "outline"
+                }
+                onClick={() => patchLayout("checkoutStyle", m.id)}
+              >
+                {m.label}
+              </Button>
+            ))}
+          </div>
+          <div className="grid grid-cols-3 gap-1.5 pt-1">
+            {SUCCESS_MODES.map((m) => (
+              <Button
+                key={m.id}
+                size="sm"
+                variant={
+                  store.ui.layouts.orderSuccessStyle === m.id
+                    ? "primary"
+                    : "outline"
+                }
+                onClick={() => patchLayout("orderSuccessStyle", m.id)}
+              >
+                {m.label}
+              </Button>
+            ))}
+          </div>
+          <div className="grid grid-cols-2 gap-2 pt-1">
+            {TRACKING_MODES.map((m) => (
+              <Button
+                key={m.id}
+                size="sm"
+                variant={
+                  store.ui.layouts.trackingStyle === m.id ? "accent" : "outline"
+                }
+                onClick={() => patchLayout("trackingStyle", m.id)}
+              >
+                {m.label}
+              </Button>
+            ))}
+          </div>
+        </div>
+
         <div className="space-y-2 border-t border-border-subtle pt-4">
           <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-ink-muted">
             Step 4 · 4-Way Modern Cart Engine
